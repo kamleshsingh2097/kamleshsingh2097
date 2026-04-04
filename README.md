@@ -56,25 +56,23 @@ Developed an AI-based corrosion detection system using a YOLO-based ONNX model f
 Developed a full-stack role-based ticket booking platform supporting event creation, seat management, booking, validation, and refunds. Built backend APIs for authentication, event management, booking workflows, and refund processing. Designed a PostgreSQL schema for users, venues, events, seats, orders, and tickets. Implemented concurrency-safe seat booking using row-level locking to prevent double-booking. Integrated Streamlit frontend with backend APIs for seamless multi-role interaction.  
 [Project Link](https://github.com/kamleshsingh2097/The-Exceptions2)
 
-### APPLICATION DUPLICATE IDENTIFIER AND ORGANIZER (JP-001)
-**Tools:** Python, Tkinter, TTKBootstrap, OS, Hashlib, JSON, Logging  
-Designed a desktop application to detect and manage duplicate applications by file content. Implemented SHA-256 hashing for accurate duplicate detection and built a Tkinter GUI for directory selection, duplicate viewing, and category management. Added rule-based categorization with JSON persistence, scan reports, and activity logging for transparent system organization.
-
 ---
 
-## 🎓 Education
+## 🎓 EDUCATION
 
-**Bachelor of Technology in Artificial Intelligence**  
-School of Engineering, Babu Banarasi Das University, Lucknow  
-9.0023 SGPA  
+**Bachelor of Technology**
+School of Engineering, Babu Banarasi Das University Lucknow
+Percentage: 85.89%
 
-**Intermediate**  
-Army Public School, Nehru Road, Lucknow, Uttar Pradesh  
-2021 — 96%  
+**Intermediate**
+Army Public School, Nehru Road, Lucknow, Uttar Pradesh
+Lucknow, Uttar Pradesh 2021
+Percentage: 96.6%
 
-**High School**  
-Army Public School, Nehru Road, Lucknow, Uttar Pradesh  
-2019 — 92%
+**High School**
+Army Public School, Nehru Road, Lucknow, Uttar Pradesh
+Lucknow, Uttar Pradesh 2019.
+Percentage: 92%
 
 ---
 
