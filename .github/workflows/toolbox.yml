@@ -1,0 +1,47 @@
+name: toolbox
+
+# Redraw the toolbox graphic whenever its YAML (or generator) changes.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "generators/toolbox/**"
+      - "generators/theme.py"
+      - "generators/requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: toolbox
+  cancel-in-progress: false
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r generators/requirements.txt
+
+      - name: Draw the toolbox
+        run: python -m generators.toolbox.toolbox
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/toolbox
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "chore(toolbox): redraw toolbox"
+            git push
+          fi

@@ -1,93 +1,126 @@
-# Kamlesh Singh
+<h1 align="center">Kamlesh Singh</h1>
 
 <p align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&pause=1000&color=00F7FF&center=true&vCenter=true&width=500&lines=Software+Engineering+Intern;ML+and+Full-Stack+Developer;FastAPI+%26+Python+Specialist" alt="Typing SVG" />
+  Software Engineering Intern &nbsp;·&nbsp; FastAPI &amp; Python &nbsp;·&nbsp; RAG &amp; ML &nbsp;·&nbsp; DevOps &amp; Cloud
 </p>
 
-## 👨‍💻 About Me
+<p align="center">
+  <a href="mailto:kamleshsingh2097@gmail.com">Email</a> &nbsp;·&nbsp;
+  <a href="https://in.linkedin.com/in/kamlesh-singh-95139828a">LinkedIn</a> &nbsp;·&nbsp;
+  <a href="https://github.com/kamleshsingh2097">GitHub</a> &nbsp;·&nbsp;
+  📍 Lucknow, India
+</p>
 
-Diligent Software Engineering Intern with strong skills in building detailed application code, automation frameworks, and scalable systems.
-- ⚙️ Experienced in Python, C++, Git, and modern web development stacks
-- 🤝 Worked closely with developers to design, test, and deploy production-ready solutions
-- 🌐 Passionate about full-stack integration, ML-driven applications, and backend API development
-- 📍 Lucknow, Uttar Pradesh, India
-- 📧 kamleshsingh2097@gmail.com | [LinkedIn](https://in.linkedin.com/in/kamlesh-singh-95139828a) | [GitHub](https://github.com/kamleshsingh2097)
+## About me
 
----
+I build backend services in Python and FastAPI, retrieval-augmented (RAG) assistants, and the Docker, Jenkins, Kubernetes and AWS setup that ships them.
 
-## 🛠️ Technical Expertise
+Most of the AI and DevOps work below I taught myself during my internship training. I wrote each piece up as a step-by-step guide as I went, because explaining something is the quickest way to find out whether I really understand it.
 
-**Languages & Core:**  
-[![C++](https://img.shields.io/badge/-C++-00599C?style=flat-square&logo=c%2B%2B&logoColor=white)](https://en.wikipedia.org/wiki/C%2B%2B) [![Python](https://img.shields.io/badge/-Python-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+I like work where I can measure the result: a cost I cut, a request that no longer double-books a seat, an assistant that says "I don't know" instead of guessing.
 
-**Web Development & APIs:**  
-[![HTML5](https://img.shields.io/badge/-HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML) [![CSS3](https://img.shields.io/badge/-CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS) [![FastAPI](https://img.shields.io/badge/-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+## 🌳 Commit garden
 
-**Databases & ORM:**  
-[![PostgreSQL](https://img.shields.io/badge/-PostgreSQL-336791?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/) [![SQLAlchemy](https://img.shields.io/badge/-SQLAlchemy-000000?style=flat-square&logo=sqlalchemy&logoColor=white)](https://www.sqlalchemy.org/)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/garden/garden-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/garden/garden-light.svg">
+    <img alt="A tree grown from my contribution history: one limb per active season-year, seasonal foliage for public commits and cyan fireflies for private contributions." src="assets/garden/garden-light.svg" width="100%">
+  </picture>
+</p>
 
-**Tools & Deployment:**  
-[![Git](https://img.shields.io/badge/-Git-F05032?style=flat-square&logo=git&logoColor=white)](https://git-scm.com/) [![GitHub](https://img.shields.io/badge/-GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/) [![Docker](https://img.shields.io/badge/-Docker-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/) [![Render](https://img.shields.io/badge/-Render-4E5D94?style=flat-square&logo=render&logoColor=white)](https://render.com/)
+<details>
+<summary>How to read it</summary>
 
----
+<br>
 
-## 💼 Experience
+Each limb is a year I was active, oldest at the roots. Leaves change with the seasons and grow with my public commits. The cyan fireflies are private contributions, shown as counts only, with no repository names. A knot on the trunk marks a quiet year. It redraws itself every night.
 
-**Trainee**  
-GRAStech  
-June 2025 - July 2025, Noida, Uttar Pradesh  
-- Wrote custom HTML and JavaScript for existing websites.  
-- Developed user interfaces with modern JavaScript frameworks, HTML5, and CSS3.  
-- Studied user requirements to gain strong understanding of project initiatives and deadlines.  
-- Enhanced website functionality by optimizing existing code and implementing new features.  
-- Integrated third-party APIs into existing web applications for enhanced functionality and user engagement.
+Inspired by [Marie-Lynne Block's profile](https://github.com/MarieLynneBlock). The code here is my own, and the branching uses an L-system, a technique described in [Alex Bespoyasov's article on generating trees](https://bespoyasov.me/blog/generating-trees-on-canvas-using-typescript-and-oop/).
 
----
+</details>
+
+## 🧰 Toolbox
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/toolbox/toolbox-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/toolbox/toolbox-light.svg">
+    <img alt="My toolbox: Python, C++, FastAPI, PostgreSQL, FAISS, Docker, Jenkins, Kubernetes, AWS, Prometheus, Grafana and Linux." src="assets/toolbox/toolbox-light.svg" width="100%">
+  </picture>
+</p>
 
 ## 🚀 Projects
 
-### ML-BASED EARLY DETECTION OF EQUIPMENT CORROSION IN INDUSTRIAL PLANTS
-**Tools:** Python, FastAPI, ONNX Runtime, OpenCV, NumPy, React, TypeScript, Docker  
-Developed an AI-based corrosion detection system using a YOLO-based ONNX model for real-time inspection. Led work on the model pipeline including preprocessing, inference, and post-processing (NMS, bounding box mapping). Built backend APIs with FastAPI for image upload, batch inference, and response handling. Implemented image preprocessing for model compatibility and generated annotated outputs with detection counts, severity levels, and inspection reports. Collaborated in a team of four to deliver a full-stack ML application.  
-[Project Link](https://github.com/milles1234/RustDetector)
+### AI and backend
 
-### ONLINE EVENT TICKET BOOKING PLATFORM
-**Tools:** Python, FastAPI, Streamlit, PostgreSQL  
-Developed a full-stack role-based ticket booking platform supporting event creation, seat management, booking, validation, and refunds. Built backend APIs for authentication, event management, booking workflows, and refund processing. Designed a PostgreSQL schema for users, venues, events, seats, orders, and tickets. Implemented concurrency-safe seat booking using row-level locking to prevent double-booking. Integrated Streamlit frontend with backend APIs for seamless multi-role interaction.  
-[Project Link](https://github.com/kamleshsingh2097/The-Exceptions2)
+**Agentic RAG, built two ways** &nbsp;·&nbsp; [vector search](https://github.com/kamleshsingh2097/rag-vector-search) &nbsp;·&nbsp; [ripgrep agent](https://github.com/kamleshsingh2097/rag-ripgrep-agent)  
+*Python, FastAPI, FAISS, sentence-transformers, OpenAI Agents SDK, Gemini, Pydantic, Docker*  
+I built the same document Q&A assistant twice to compare how it retrieves. One uses FAISS vector search: it rewrites follow-up questions using the chat history, refuses to answer when nothing is close enough, and cites its sources. In the other, an agent calls ripgrep as a tool. I chose that on purpose for exact names and rare terms, which embeddings tend to blur. Both return Pydantic-validated answers.
 
----
+**ML-based early detection of equipment corrosion** &nbsp;·&nbsp; [code](https://github.com/milles1234/RustDetector)  
+*Python, FastAPI, ONNX Runtime, OpenCV, NumPy, Docker*  
+A YOLO-based ONNX model for real-time inspection. I led the model pipeline (preprocessing, inference, post-processing with NMS and bounding-box mapping), built the FastAPI backend for image upload and batch inference, and handled the integration and Docker setup that ties the services together. It produces annotated images with detection counts, severity levels and inspection reports. A team of four; teammates built the React and TypeScript frontend.
 
-## 🎓 EDUCATION
+**Online event ticket booking platform** &nbsp;·&nbsp; [code](https://github.com/kamleshsingh2097/The-Exceptions2)  
+*Python, FastAPI, Streamlit, PostgreSQL*  
+A role-based platform for event creation, seat management, booking, validation and refunds. I designed the PostgreSQL schema (users, venues, events, seats, orders, tickets) and made seat booking concurrency-safe with row-level locking, so two people can never book the same seat.
 
-**Bachelor of Technology**
-School of Engineering, Babu Banarasi Das University Lucknow
-Percentage: 85.89%
+### DevOps and cloud
 
-**Intermediate**
-Army Public School, Nehru Road, Lucknow, Uttar Pradesh
-Lucknow, Uttar Pradesh 2021
-Percentage: 96.6%
+Full step-by-step guides for these are in [devops-showcase](https://github.com/kamleshsingh2097/devops-showcase).
 
-**High School**
-Army Public School, Nehru Road, Lucknow, Uttar Pradesh
-Lucknow, Uttar Pradesh 2019.
-Percentage: 92%
+**CI/CD on AWS with Jenkins** &nbsp;·&nbsp; [guide](https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/01-jenkins-ecr-alb-aws.md)  
+*Jenkins, Docker, ECR, EC2, ALB, VPC peering, IAM, SSM Parameter Store*  
+A `git push` triggers Jenkins, which builds the images, pushes them to private ECR repositories and deploys behind an Application Load Balancer across two peered VPCs. A failed health check restores the previous release. I chose plain Docker on EC2 over EKS: about $58 a month for the whole setup, against about $73 for EKS alone. The app is an existing open-source MERN project ([StudyLaneX](https://github.com/shruti-Verma64894/StudyLaneX), by shruti-Verma64894). The AWS setup and pipeline are mine.
 
----
+**A four-VM Kubernetes cluster with monitoring** &nbsp;·&nbsp; [cluster guide](https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/02-kubeadm-cluster-liferay-postgres-nginx.md) &nbsp;·&nbsp; [monitoring guide](https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/03-loki-prometheus-grafana-monitoring.md)  
+*Kubernetes (kubeadm), Calico, Helm, Nginx, PostgreSQL, Prometheus, Grafana, Loki, Alloy*  
+A kubeadm cluster of four VMs across two physical machines, running Liferay with PostgreSQL behind Nginx, with autoscaling and self-healing. On top of it I set up central logging and metrics with Loki, Prometheus and Grafana. Liferay here is a workload I deployed, not something I developed.
 
-## 🏅 Awards & Honors
-- Participated in HCL Hackathon HCL-2026  
-- Participated in Debate Competition Utkarsh Annual Fest 2025  
-- Successfully completed Soft Skill Training Learnovate Enterprises, 2024
+## 💼 Experience
 
----
+**Trainee**, GRAStech &nbsp;·&nbsp; June 2025 to July 2025, Noida, Uttar Pradesh  
+Wrote custom HTML and JavaScript for existing websites, built user interfaces with HTML5, CSS3 and JavaScript frameworks, optimised existing code, and integrated third-party APIs into web applications.
 
-## 📫 Contact
+<details>
+<summary>🎓 Education</summary>
 
-- Email: kamleshsingh2097@gmail.com  
-- LinkedIn: [in/kamlesh-singh-95139828a](https://in.linkedin.com/in/kamlesh-singh-95139828a)  
-- GitHub: [github.com/kamleshsingh2097](https://github.com/kamleshsingh2097)
+<br>
+
+**Bachelor of Technology**, School of Engineering, Babu Banarasi Das University, Lucknow. 85.89%
+
+**Intermediate**, Army Public School, Nehru Road, Lucknow. 2021. 96.6%
+
+**High School**, Army Public School, Nehru Road, Lucknow. 2019. 92%
+
+</details>
+
+<details>
+<summary>🏅 Awards and honours</summary>
+
+<br>
+
+- Participated in HCL Hackathon HCL-2026
+- Participated in Debate Competition, Utkarsh Annual Fest 2025
+- Completed Soft Skill Training, Learnovate Enterprises, 2024
+
+</details>
+
+<details>
+<summary>⚙️ How this page is built</summary>
+
+<br>
+
+| Part | How it works |
+|------|--------------|
+| Commit garden | `generators/garden`: a stochastic L-system draws the tree from my GitHub contribution counts. A nightly workflow refreshes the counts and redraws it, committing only when something changed. |
+| Toolbox | `generators/toolbox`: one SVG drawn from `toolbox.yaml`, rebuilt by a workflow whenever the file changes. No logo or badge services. |
+| Light and dark | Every image has both versions and the browser picks one. |
+| Privacy | The history file stores counts only. Private repository names are never requested. |
+| Checks | Unit tests cover the season logic, the history parsing, the privacy rule and the SVG output. |
+
+</details>
 
 ---
 

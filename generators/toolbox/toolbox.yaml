@@ -1,0 +1,32 @@
+# The toolbox graphic is generated from this file.
+# Edit a list, push, and the workflow redraws assets/toolbox/*.svg.
+# Rules: every group needs a name and at least one item; items are plain text.
+# Only list what you can talk about in an interview.
+
+title: Toolbox
+subtitle: Generated from toolbox.yaml, not a pile of badge requests.
+
+groups:
+  - name: Languages
+    items: [Python, C++, Shell scripting, HTML5, CSS3]
+
+  - name: Backend & APIs
+    items: [FastAPI, Pydantic, REST APIs, SQLAlchemy]
+
+  - name: Databases
+    items: [PostgreSQL, Redis]
+
+  - name: AI & RAG
+    items: [Agentic RAG, FAISS, sentence-transformers, OpenAI Agents SDK, Gemini API, ONNX Runtime, OpenCV, NumPy]
+
+  - name: DevOps & CI/CD
+    items: [Docker, Docker Compose, Jenkins, Kubernetes, Helm, Git, GitHub, Render]
+
+  - name: AWS
+    items: [VPC, EC2, EKS, ECR, ALB, IAM, VPC peering]
+
+  - name: Observability
+    items: [Prometheus, Grafana, Loki]
+
+  - name: Linux & networking
+    items: [Linux, Nginx, VMware, TCP/IP, DNS, NAT, Subnetting]
