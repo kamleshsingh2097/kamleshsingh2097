@@ -37,6 +37,7 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
     createdAt
     contributionsCollection(from: $from, to: $to) {
       restrictedContributionsCount
+      totalCommitContributions
       commitContributionsByRepository(maxRepositories: 100) {
         repository { isPrivate }
         contributions { totalCount }
@@ -133,8 +134,15 @@ def github_graphql(query: str, variables: dict, token: str | None = None) -> dic
     return payload["data"]
 
 
-def _parse_window(user: dict) -> dict:
-    """Turn one contributionsCollection into {public, private, repos}."""
+def _parse_window(user: dict) -> tuple[dict, dict]:
+    """Turn one contributionsCollection into ({public, private, repos}, raw numbers).
+
+    GitHub can report private work in two different ways depending on who is asking and
+    which token scopes they have, so we read both and keep the larger:
+      * commits in private repos the token can see, plus `restrictedContributionsCount`
+      * all commits GitHub counted, minus the commits in public repos
+    The raw numbers are returned too so they can be logged (counts only, no names).
+    """
     collection = user["contributionsCollection"]
     by_repo = collection["commitContributionsByRepository"]
     if len(by_repo) >= 100:
@@ -142,21 +150,30 @@ def _parse_window(user: dict) -> dict:
             "A single season has 100+ repositories; GitHub would truncate the "
             "list. Refusing to publish an incomplete tree."
         )
-    public = private = repos = 0
+    public = private_repos = repos = 0
     for entry in by_repo:
         count = entry["contributions"]["totalCount"]
         if entry["repository"]["isPrivate"]:
-            private += count          # counted, name never requested
+            private_repos += count    # counted, name never requested
         else:
             public += count
             repos += 1
-    private += collection["restrictedContributionsCount"]
-    return {"public": public, "private": private, "repos": repos}
+    restricted = collection.get("restrictedContributionsCount", 0)
+    total = collection.get("totalCommitContributions", 0)
+    private = max(private_repos + restricted, max(total - public, 0))
+    raw = {"public": public, "private_repos": private_repos,
+           "restricted": restricted, "total_commits": total}
+    return {"public": public, "private": private, "repos": repos}, raw
 
 
 def collect_history(login: str, now: datetime | None = None,
-                    graphql: Callable[[str, dict], dict] | None = None) -> dict:
-    """Fetch season-by-season counts for `login` from account creation until now."""
+                    graphql: Callable[[str, dict], dict] | None = None,
+                    log: Callable[[str], None] = print) -> dict:
+    """Fetch season-by-season counts for `login` from account creation until now.
+
+    `log` receives one counts-only line per active season, which makes it easy to see in
+    the Actions log what GitHub actually returned.
+    """
     graphql = graphql or github_graphql
     now = now or datetime.now(timezone.utc)
 
@@ -178,7 +195,12 @@ def collect_history(login: str, now: datetime | None = None,
             if start > end:
                 continue
             data = graphql(QUERY, {"login": login, "from": _iso(start), "to": _iso(end)})
-            years[year][season] = _parse_window(data["user"])
+            counts, raw = _parse_window(data["user"])
+            years[year][season] = counts
+            if any(raw.values()):
+                log(f"{year} {season}: public={raw['public']} "
+                    f"private-repo={raw['private_repos']} restricted={raw['restricted']} "
+                    f"all-commits={raw['total_commits']} -> private={counts['private']}")
 
     return {
         "login": login,
@@ -244,8 +266,10 @@ def summary(history: dict) -> str:
     """One-line credit text shown under the tree."""
     public, private = totals(history)
     first, last = history["years"][0]["year"], history["years"][-1]["year"]
-    return (f"{public:,} public + {private:,} private contributions "
-            f"| {first}-{last} season-years")
+    span = f"{first}-{last} season-years"
+    if private:
+        return f"{public:,} public + {private:,} private contributions | {span}"
+    return f"{public:,} public contributions | {span}"
 
 
 # ------------------------------------------------------------------- test data

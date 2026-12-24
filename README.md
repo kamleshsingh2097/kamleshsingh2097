@@ -36,7 +36,7 @@ I like work where I can measure the result: a cost I cut, a request that no long
 
 Each limb is a year I was active, oldest at the roots. Leaves change with the seasons and grow with my public commits. The cyan fireflies are private contributions, shown as counts only, with no repository names. A knot on the trunk marks a quiet year. It redraws itself every night.
 
-Inspired by [Marie-Lynne Block's profile](https://github.com/MarieLynneBlock). The code here is my own, and the branching uses an L-system, a technique described in [Alex Bespoyasov's article on generating trees](https://bespoyasov.me/blog/generating-trees-on-canvas-using-typescript-and-oop/).
+The tree is built on top of [Marie-Lynne Block's open commit-tree generator](https://github.com/MarieLynneBlock/MarieLynneBlock), which her README invites people to fork. The drawing code (limbs, trunk, twig fans, foliage) is hers, adapted by me. What I added: a history fetcher that also reads my private contribution counts, the cyan fireflies for private work, the nightly workflow and the tests. Details are in [NOTICE.md](NOTICE.md). The branching grammar follows [Alex Bespoyasov's article on generating trees](https://bespoyasov.me/blog/generating-trees-on-canvas-using-typescript-and-oop/).
 
 </details>
 
@@ -78,6 +78,10 @@ A `git push` triggers Jenkins, which builds the images, pushes them to private E
 *Kubernetes (kubeadm), Calico, Helm, Nginx, PostgreSQL, Prometheus, Grafana, Loki, Alloy*  
 A kubeadm cluster of four VMs across two physical machines, running Liferay with PostgreSQL behind Nginx, with autoscaling and self-healing. On top of it I set up central logging and metrics with Loki, Prometheus and Grafana. Liferay here is a workload I deployed, not something I developed.
 
+**Liferay and PostgreSQL on AWS EKS at low cost** &nbsp;·&nbsp; [guide](https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/04-liferay-eks-postgres-low-cost.md)  
+*Amazon EKS, kubectl, VPC, NAT gateway, Spot instances, EBS*  
+I built the network by hand (VPC, public and private subnets, internet gateway and NAT gateway), ran one Spot node with PostgreSQL on an EBS volume inside the cluster, and wrote down how to delete every resource in the right order. The control plane alone costs about $73 a month, so an afternoon's test run billed under a dollar. Liferay here is a workload I deployed, not something I developed.
+
 ## 💼 Experience
 
 **Trainee**, GRAStech &nbsp;·&nbsp; June 2025 to July 2025, Noida, Uttar Pradesh  
@@ -114,7 +118,7 @@ Wrote custom HTML and JavaScript for existing websites, built user interfaces wi
 
 | Part | How it works |
 |------|--------------|
-| Commit garden | `generators/garden`: a stochastic L-system draws the tree from my GitHub contribution counts. A nightly workflow refreshes the counts and redraws it, committing only when something changed. |
+| Commit garden | `generators/garden`: adapted from Marie-Lynne Block's open generator (see [NOTICE.md](NOTICE.md)). My part is the history fetch (public commits plus private counts) and the private-work fireflies. A nightly workflow refreshes the counts and redraws the tree, committing only when something changed. |
 | Toolbox | `generators/toolbox`: one SVG drawn from `toolbox.yaml`, rebuilt by a workflow whenever the file changes. No logo or badge services. |
 | Light and dark | Every image has both versions and the browser picks one. |
 | Privacy | The history file stores counts only. Private repository names are never requested. |

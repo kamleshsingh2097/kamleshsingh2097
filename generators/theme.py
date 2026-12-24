@@ -1,8 +1,9 @@
 """Shared colours, light/dark themes and tiny SVG helpers for the profile generators.
 
-The base palette is Nord (https://www.nordtheme.com), a public colour scheme.
-Every generated image exists in a dark and a light variant so it reads well on
-either GitHub theme.
+The palette is Nord (https://www.nordtheme.com), a public colour scheme. The shape of
+`Theme`, `svg_open` and `text` follows the helpers in Marie-Lynne Block's profile generator
+(see NOTICE.md). Every generated image exists in a dark and a light variant so it reads well
+on either GitHub theme.
 """
 
 from __future__ import annotations
@@ -10,62 +11,36 @@ from __future__ import annotations
 from dataclasses import dataclass
 from xml.sax.saxutils import escape
 
+# Polar Night
+NORD0, NORD1, NORD2, NORD3 = "#2E3440", "#3B4252", "#434C5E", "#4C566A"
+# Snow Storm
+NORD4, NORD5, NORD6 = "#D8DEE9", "#E5E9F0", "#ECEFF4"
+# Frost
+NORD7, NORD8, NORD9, NORD10 = "#8FBCBB", "#88C0D0", "#81A1C1", "#5E81AC"
+# Aurora
+NORD11, NORD12, NORD13, NORD14, NORD15 = "#BF616A", "#D08770", "#EBCB8B", "#A3BE8C", "#B48EAD"
+
+AURORA = [NORD14, NORD8, NORD9, NORD15, NORD11]
+
 FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
 
 
 @dataclass(frozen=True)
 class Theme:
     name: str
-    bg: str            # panel background
-    border: str        # panel outline
-    text: str          # titles
-    muted: str         # secondary text
-    ground: str        # soil mound under the tree
-    bark: str          # trunk and limbs
-    bark_light: str    # highlight stripe on the trunk
-    knot: str          # knots left by years without activity
-    firefly: str       # private-contribution fireflies
-    seasons: dict      # season -> tuple of foliage colours
+    bg: str          # page background
+    panel: str       # raised surfaces: footer, hills, chips
+    grid: str
+    border: str
+    text: str        # titles
+    muted: str       # secondary text
+    firefly: str     # private-contribution fireflies
 
 
-DARK = Theme(
-    name="dark",
-    bg="#2E3440",
-    border="#3B4252",
-    text="#ECEFF4",
-    muted="#A7B1C2",
-    ground="#3B4252",
-    bark="#6E6259",
-    bark_light="#948476",
-    knot="#4F463F",
-    firefly="#4DF3FF",
-    seasons={
-        "winter": ("#81A1C1", "#D8DEE9", "#9DB4D0"),
-        "spring": ("#A3BE8C", "#C7DDA9", "#E9B8CF"),
-        "summer": ("#7FAF6A", "#A3BE8C", "#5E9457"),
-        "autumn": ("#D08770", "#EBCB8B", "#BF616A"),
-    },
-)
-
-LIGHT = Theme(
-    name="light",
-    bg="#ECEFF4",
-    border="#D8DEE9",
-    text="#2E3440",
-    muted="#4C566A",
-    ground="#D8DEE9",
-    bark="#6B5B50",
-    bark_light="#8A776A",
-    knot="#4A3F37",
-    firefly="#0A8CA0",
-    seasons={
-        "winter": ("#6C7F94", "#8794A6", "#56677D"),
-        "spring": ("#6B8F54", "#B8607F", "#86679A"),
-        "summer": ("#4F7A43", "#668D4F", "#3B6B45"),
-        "autumn": ("#B5573D", "#B08A2E", "#A34E5A"),
-    },
-)
-
+DARK = Theme("dark", bg=NORD0, panel=NORD1, grid=NORD2, border=NORD1,
+             text=NORD6, muted=NORD4, firefly="#4DF3FF")
+LIGHT = Theme("light", bg=NORD6, panel=NORD5, grid=NORD4, border=NORD4,
+              text=NORD0, muted=NORD3, firefly="#0A8CA0")
 THEMES = (DARK, LIGHT)
 
 
@@ -74,25 +49,27 @@ def esc(value: str) -> str:
     return escape(str(value), {'"': "&quot;"})
 
 
-def text(x: float, y: float, content: str, fill: str, size: int = 12,
-         anchor: str = "start", weight: str = "normal", halo: str | None = None,
+def svg_open(width: int, height: int, theme: Theme, title: str, extra_attrs: str = "") -> str:
+    """Opening <svg> tag, accessible title and the rounded background panel."""
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" role="img" aria-label="{esc(title)}" {extra_attrs}>'
+        f"<title>{esc(title)}</title>"
+        f'<rect width="{width}" height="{height}" rx="12" fill="{theme.bg}"/>'
+    )
+
+
+def text(x: float, y: float, content: str, fill: str, size: int = 12, anchor: str = "start",
+         weight: str = "normal", opacity: float = 1.0, extra: str = "",
          length: float | None = None) -> str:
     """One SVG <text> element using the shared monospace font stack.
 
     length: optional fixed text width; the glyphs are squeezed/stretched to fit, so layout
     does not depend on which monospace font the viewer has.
-    halo: optional outline colour. It is drawn as a separate layer *under* the glyphs
-    (not with paint-order, which some renderers ignore) so text stays readable over art.
     """
     fit = f' textLength="{length:.1f}" lengthAdjust="spacingAndGlyphs"' if length else ""
-
-    def element(colour: str, extra: str = "") -> str:
-        extra += fit
-        return (
-            f'<text x="{x:.1f}" y="{y:.1f}" fill="{colour}" font-size="{size}" '
-            f'font-family="{FONT}" text-anchor="{anchor}" font-weight="{weight}"{extra}>'
-            f"{esc(content)}</text>"
-        )
-    if not halo:
-        return element(fill)
-    return element(halo, f' stroke="{halo}" stroke-width="3.5" stroke-linejoin="round"') + element(fill)
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" fill="{fill}" font-family="{FONT}" font-size="{size}" '
+        f'text-anchor="{anchor}" font-weight="{weight}" opacity="{opacity}"{fit} {extra}>'
+        f"{esc(content)}</text>"
+    )

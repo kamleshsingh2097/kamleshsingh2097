@@ -1,106 +1,92 @@
-"""A small stochastic L-system that grows twigs.
+"""L-system grammar and turtle for the commit tree.
 
-An L-system is a tiny grammar: start from an axiom, rewrite symbols with rules a
-few times, then let a "turtle" walk the resulting string and draw it.
-
-    F      step forward (draws a wood segment)
-    + / -  turn right / left
-    [ / ]  remember / restore the turtle (opens and closes a fork)
-    A      a growing tip: rewritten while growing, a leaf once growth stops
-
-Rules are chosen at random (with weights) from a seeded generator, so every twig
-is a little different while the whole tree stays reproducible.
-
-Technique after Aristid Lindenmayer (1968); the branching-tree idea is the same
-one described in Alex Bespoyasov's "Generating Trees on Canvas using TypeScript and OOP".
+Adapted from Marie-Lynne Block's profile generator
+(https://github.com/MarieLynneBlock/MarieLynneBlock, generators/garden/lsystem.py), whose
+README invites forking it. Changes: imports are package-relative, the helpers that wrote
+her README are removed. The grammar itself is hers, after Alex Bespoyasov's canvas trees:
+https://bespoyasov.me/blog/generating-trees-on-canvas-using-typescript-and-oop/
+See NOTICE.md.
 """
 
 from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
 
-AXIOM = "A"
+from ..theme import (
+    NORD4, NORD7, NORD8, NORD9, NORD10, NORD11, NORD12,
+    NORD13, NORD14, NORD15,
+)
 
-# symbol -> ((weight, replacement), ...)
-RULES = {
-    "A": ((5, "F[+A][-A]"), (2, "F[+A]A"), (2, "F[-A]A"), (1, "FA")),
+MAX_SEGMENTS = 22_000
+MAX_BYTES = 420_000
+
+SEASONS = ["spring", "summer", "autumn", "winter"]
+# (branch palette, leaf palette) per season
+SEASON_PALETTES = {
+    "spring": ([NORD14, NORD15, "#D49AB3"], [NORD14, NORD15, "#D49AB3"]),
+    "summer": (["#A3BE8C", "#8FBF78", "#6D9E65"], ["#A3BE8C", "#B8D884", "#8FBF78"]),
+    "autumn": ([NORD12, NORD11, NORD13], [NORD12, NORD13, NORD11]),
+    "winter": ([NORD9, NORD10, NORD4], [NORD8, NORD4, NORD7]),
+}
+LIGHT_SEASON_PALETTES = {
+    "spring": (["#688252", "#80618D", "#B36B85"], ["#688252", "#80618D", "#B36B85"]),
+    "summer": (["#567A48", "#729355", "#3F7047"], ["#567A48", "#729355", "#3F7047"]),
+    "autumn": (["#A8563E", "#A04E59", "#916B24"], ["#A8563E", "#916B24", "#A04E59"]),
+    "winter": (["#426E91", "#53677F", "#527965"], ["#426E91", "#53677F", "#527965"]),
 }
 
+# One species for the whole tree: a binary L-system whose older internodes keep
+# lengthening while every tip forks, after Alex Bespoyasov's canvas trees
+# (https://bespoyasov.me/blog/generating-trees-on-canvas-using-typescript-and-oop/).
+# "1" and "2" are wood, "0" is a leaf, "[" and "]" open and close a fork.
+AXIOM = "220"
+RULES = {"1": "21", "0": "1[20]20"}
+JOINT_ANGLE = 27.0       # each fork spreads this far to either side
+ANGLE_DEVIATION = 11.0   # random wobble added to every fork
+GROW_CHANCE = .6         # share of wood symbols that actually grow
+WIDTH_DECAY = .75        # every fork thins the wood
+TROPISM = .05            # how strongly each segment bends back towards the light
 
-@dataclass
-class Twig:
-    # (x1, y1, x2, y2, depth) wood segments; depth 0 is the thickest
-    segments: list = field(default_factory=list)
-    # (x, y, heading_degrees) one entry per growing tip
-    tips: list = field(default_factory=list)
+# ----------------------------------------------------------------------------- growing
 
-
-def expand(iterations: int, rng: random.Random, axiom: str = AXIOM) -> str:
-    """Rewrite the axiom `iterations` times, picking rules by weight."""
-    program = axiom
+def expand(iterations: int) -> str:
+    program = AXIOM
     for _ in range(iterations):
-        out = []
-        for symbol in program:
-            options = RULES.get(symbol)
-            if not options:
-                out.append(symbol)
-                continue
-            pick = rng.uniform(0, sum(weight for weight, _ in options))
-            for weight, replacement in options:
-                pick -= weight
-                if pick <= 0:
-                    out.append(replacement)
-                    break
-            else:
-                out.append(options[-1][1])
-        program = "".join(out)
+        program = "".join(RULES.get(symbol, symbol) for symbol in program)
     return program
 
 
-def _wrap(angle: float) -> float:
-    """Map any angle to the range [-180, 180)."""
-    return (angle + 180.0) % 360.0 - 180.0
+def turtle(program: str, heading: float, rng: random.Random):
+    """Grow a program from the origin, in unit steps, starting along heading (degrees).
 
-
-def draw(program: str, origin: tuple[float, float], heading: float, step: float,
-         rng: random.Random, spread: float = 26.0, jitter: float = 9.0,
-         decay: float = 0.8, pull: float = 0.07) -> Twig:
-    """Walk the turtle over `program`.
-
-    heading is in degrees, 0 = straight up, positive = clockwise (screen coords).
-    decay shortens each nested branch; pull bends segments back towards the light.
+    Returns (segments, leaves): segments are (x1, y1, x2, y2, forks) and leaves
+    are (x, y, heading), where forks counts the forks between origin and segment.
     """
-    x, y = origin
-    stack: list[tuple[float, float, float, int]] = []
-    depth = 0
-    twig = Twig()
+    x, y = 0.0, 0.0
+    stack = []
+    forks = 0
+    segments, leaves = [], []
     for symbol in program:
-        if symbol == "F":
-            length = step * (decay ** depth) * rng.uniform(0.85, 1.15)
-            radians = math.radians(heading)
-            nx = x + math.sin(radians) * length
-            ny = y - math.cos(radians) * length
-            twig.segments.append((x, y, nx, ny, depth))
+        if symbol in "12":
+            # Skipping wood at random is what gives every bough its own proportions.
+            if segments and rng.random() > GROW_CHANCE:
+                continue
+            # Bend towards straight up (-90 degrees), the short way round.
+            heading += ((-90 - heading + 180) % 360 - 180) * TROPISM
+            nx = x + math.cos(math.radians(heading))
+            ny = y + math.sin(math.radians(heading))
+            segments.append((x, y, nx, ny, forks))
             x, y = nx, ny
-            heading -= _wrap(heading) * pull
-        elif symbol == "+":
-            heading += spread + rng.uniform(-jitter, jitter)
-        elif symbol == "-":
-            heading -= spread + rng.uniform(-jitter, jitter)
+            if len(segments) > MAX_SEGMENTS:
+                raise OverflowError
+        elif symbol == "0":
+            leaves.append((x, y, heading))
         elif symbol == "[":
-            stack.append((x, y, heading, depth))
-            depth += 1
+            forks += 1
+            heading -= JOINT_ANGLE + rng.uniform(-ANGLE_DEVIATION, ANGLE_DEVIATION)
+            stack.append((x, y, heading, forks))
         elif symbol == "]":
-            x, y, heading, depth = stack.pop()
-        elif symbol == "A":
-            twig.tips.append((x, y, heading))
-    return twig
-
-
-def grow(iterations: int, origin: tuple[float, float], heading: float,
-         step: float, seed: int) -> Twig:
-    """Convenience: expand and draw one twig from a seed."""
-    rng = random.Random(seed)
-    return draw(expand(iterations, rng), origin, heading, step, rng)
+            x, y, heading, forks = stack.pop()
+            heading += 2 * JOINT_ANGLE + rng.uniform(-ANGLE_DEVIATION, ANGLE_DEVIATION)
+    return segments, leaves

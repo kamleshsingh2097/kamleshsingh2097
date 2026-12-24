@@ -1,328 +1,490 @@
-"""Render the commit tree as a self-contained SVG (one per colour theme).
+"""Render a commit-history tree with one limb per active season-year.
 
-Reading the picture
-  * one limb per active season-year - the oldest at the roots, the newest in the crown
-  * foliage follows the seasons and grows with *public* commits (log scale)
-  * private contributions are drawn separately, as glowing cyan fireflies
-  * years without any activity leave a knot on the trunk
+Adapted from Marie-Lynne Block's profile generator
+(https://github.com/MarieLynneBlock/MarieLynneBlock, generators/garden/tree.py), whose README
+invites forking it. See NOTICE.md. What is hers: the limb, trunk, twig-fan and foliage drawing,
+the hills and aurora line, the palettes. What was changed here:
 
-Public work leads the design: a limb's length counts private activity at only a
-quarter of its weight, so a large pile of tiny private commits barely moves it.
+  * history uses this repo's format ({"public": n, "private": n} per season)
+  * private contributions are drawn as glowing cyan fireflies around the season's twigs;
+    seasons with only private activity grow bare twigs, and a limb's size counts private work
+    at a quarter of its weight so a pile of tiny private commits barely changes the shape
+  * titles, captions and the footer are reworded and show the public/private totals
 """
 
 from __future__ import annotations
 
 import math
 import random
+from datetime import date
 
-from ..theme import FONT, Theme, esc, text
+from ..theme import AURORA, NORD8, Theme, esc, svg_open, text
 from . import lsystem
-from .history import SEASONS, summary, validate_history
+from .history import SEASONS as HISTORY_SEASONS
+from .history import summary as history_summary
 
-W, H = 900, 680
-GROUND_Y = 570
-CROWN_Y = 118
-LOWEST_ATTACH = GROUND_Y - 70
-HIGHEST_ATTACH = CROWN_Y + 72
-TOP_LIMIT = 98               # limbs are shortened so they never reach the title area
-MAX_BYTES = 900_000          # GitHub is happier with images below ~1 MB
-
-PRIVATE_WEIGHT = 0.25        # how much private activity counts towards limb length
-SEASON_POS = {"winter": 0.36, "spring": 0.56, "summer": 0.76, "autumn": 0.95}
-# leaves per growing tip, leaf size multiplier
-FOLIAGE = {"winter": (1, 0.8), "spring": (2, 1.0), "summer": (3, 1.0), "autumn": (2, 1.1)}
+PRIVATE_WEIGHT = 0.25    # how much private activity counts towards a limb's size
 
 Point = tuple[float, float]
+Palette = tuple[list[str], list[str]]
 
+BARK = {
+    "dark": ("#566079", "#8C9BB5", "#6F7B96"),
+    "light": ("#4C566A", "#71829D", "#5E718E"),
+}
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
-# ------------------------------------------------------------------- geometry
 
 def _ratio(value: float, maximum: float) -> float:
-    """Log-scaled share of the maximum, 0..1."""
     if maximum <= 0 or value <= 0:
         return 0.0
     return math.log1p(value) / math.log1p(maximum)
 
 
-def _bezier(p: tuple[Point, Point, Point, Point], t: float) -> Point:
-    u = 1 - t
-    return (
-        u**3 * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t**3 * p[3][0],
-        u**3 * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t**3 * p[3][1],
-    )
-
-
-def _heading_at(p, t: float) -> float:
-    """Direction of the curve at t in degrees (0 = up, clockwise positive)."""
-    a, b = _bezier(p, max(t - 0.02, 0)), _bezier(p, min(t + 0.02, 1))
-    return math.degrees(math.atan2(b[0] - a[0], -(b[1] - a[1])))
-
-
-def _ribbon(points: list[Point], widths: list[float], fill: str, opacity: float = 1.0) -> str:
-    """A filled band that follows `points` and is `widths[i]` wide at each of them."""
-    left, right = [], []
-    for i, (x, y) in enumerate(points):
-        ax, ay = points[max(i - 1, 0)]
-        bx, by = points[min(i + 1, len(points) - 1)]
-        norm = math.hypot(bx - ax, by - ay) or 1.0
-        nx, ny = -(by - ay) / norm * widths[i] / 2, (bx - ax) / norm * widths[i] / 2
-        left.append(f"{x + nx:.1f} {y + ny:.1f}")
-        right.append(f"{x - nx:.1f} {y - ny:.1f}")
-    d = "M" + "L".join(left) + "L" + "L".join(reversed(right)) + "Z"
-    extra = f' opacity="{opacity}"' if opacity < 1 else ""
-    return f'<path d="{d}" fill="{fill}"{extra}/>'
-
-
-def _trunk_x(y: float) -> float:
-    """The trunk leans gently left and right as it climbs."""
-    return W / 2 + 9 * math.sin((GROUND_Y - y) / 95.0)
-
-
-def _trunk_width(y: float) -> float:
-    t = (GROUND_Y - y) / (GROUND_Y - (HIGHEST_ATTACH - 22))
-    return 30 * (1 - min(max(t, 0), 1)) ** 0.8 + 6
-
-
-def _limb_curve(x: float, y: float, side: int, angle: float, length: float):
-    """Four bezier control points for a limb that starts level and curls upward."""
-    a = math.radians(angle)
-    a_start = min(a + 0.45, 1.45)
-    d_end = (side * math.sin(a), -math.cos(a))
-    d_start = (side * math.sin(a_start), -math.cos(a_start))
-    return (
-        (x, y),
-        (x + 0.40 * length * d_start[0], y + 0.40 * length * d_start[1]),
-        (x + 0.75 * length * d_end[0], y + 0.75 * length * d_end[1] - 0.05 * length),
-        (x + length * d_end[0], y + length * d_end[1]),
-    )
-
-
-# ------------------------------------------------------------------- drawing
-
-def _wood(twig: lsystem.Twig, colour: str, thickness: float) -> str:
-    """All wood segments of a twig, one <path> per thickness level."""
-    by_depth: dict[int, list[str]] = {}
-    for x1, y1, x2, y2, depth in twig.segments:
-        by_depth.setdefault(depth, []).append(f"M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}")
-    parts = []
-    for depth, commands in sorted(by_depth.items()):
-        width = max(0.6, 2.4 * (0.7 ** depth)) * thickness
-        parts.append(
-            f'<path d="{"".join(commands)}" stroke="{colour}" stroke-width="{width:.2f}" '
-            f'stroke-linecap="round" fill="none"/>'
-        )
-    return "".join(parts)
-
-
-def _leaves(twig: lsystem.Twig, season: str, colours: tuple[str, ...],
-            ratio: float, rng: random.Random, detail: float) -> str:
-    per_tip, size = FOLIAGE[season]
-    per_tip = max(1, round(per_tip * detail))
-    scale = size * (0.8 + 0.5 * ratio)
-    buckets: dict[str, list[str]] = {}
-    for x, y, heading in twig.tips:
-        for _ in range(per_tip):
-            lx, ly = x + rng.gauss(0, 3.0), y + rng.gauss(0, 3.0)
-            colour = rng.choice(colours)
-            if season == "winter":              # frosty round buds
-                shape = f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="{1.9 * scale:.1f}"/>'
-            else:                               # leaves
-                angle = heading + rng.uniform(-70, 70)
-                shape = (f'<ellipse cx="{lx:.1f}" cy="{ly:.1f}" rx="{3.6 * scale:.1f}" '
-                         f'ry="{1.9 * scale:.1f}" transform="rotate({angle:.0f} {lx:.1f} {ly:.1f})"/>')
-            buckets.setdefault(colour, []).append(shape)
-    return "".join(f'<g fill="{c}" opacity="0.92">{"".join(s)}</g>' for c, s in buckets.items())
-
-
-def _fireflies(cx: float, cy: float, radius: float, count: int,
-               theme: Theme, rng: random.Random) -> str:
-    """Glowing dots scattered around (cx, cy). Twinkling is CSS, so it honours reduced motion."""
+def _fireflies(points: list[Point], count: int, theme: Theme, rng: random.Random,
+               bounds: tuple[float, float, float, float]) -> str:
+    """Glowing dots scattered around a season's twig tips; the twinkle is CSS (reduced-motion aware)."""
+    left, top, right, bottom = bounds
+    cx = sum(x for x, _ in points) / len(points)
+    cy = sum(y for _, y in points) / len(points)
+    spread = math.sqrt(sum((x - cx) ** 2 + (y - cy) ** 2 for x, y in points) / len(points))
+    radius = min(44, 12 + .6 * spread)
     dots = []
     for _ in range(count):
-        # re-roll positions outside the drawing area (clamping would pile dots on one line)
-        for _attempt in range(8):
-            angle = rng.uniform(0, math.tau)
-            dist = radius * math.sqrt(rng.random())
-            x, y = cx + math.cos(angle) * dist, cy + math.sin(angle) * dist
-            if 14 <= x <= W - 14 and 76 <= y <= GROUND_Y - 14:
+        for _attempt in range(8):       # re-roll instead of clamping, which would pile dots on an edge
+            angle, dist = rng.uniform(0, math.tau), radius * math.sqrt(rng.random())
+            x, y = cx + math.cos(angle) * dist, cy + math.sin(angle) * dist - 4
+            if left <= x <= right and top <= y <= bottom:
                 break
         else:
             continue
         size = rng.uniform(1.3, 2.3)
-        delay, period = rng.uniform(0, 4), rng.uniform(2.6, 4.6)
         dots.append(
-            f'<g class="ff" style="animation-delay:-{delay:.1f}s;animation-duration:{period:.1f}s">'
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size * 2.6:.1f}" fill="{theme.firefly}" opacity="0.22"/>'
+            f'<g class="ff" style="animation-delay:-{rng.uniform(0, 4):.1f}s;'
+            f'animation-duration:{rng.uniform(2.6, 4.6):.1f}s">'
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size * 2.6:.1f}" fill="{theme.firefly}" opacity=".22"/>'
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size:.1f}" fill="{theme.firefly}"/></g>'
         )
-    return "".join(dots)
+    return '<g class="private">' + "".join(dots) + "</g>"
 
 
-def _legend(theme: Theme, y: float) -> str:
-    parts = []
-    x = 28.0
-    for season in SEASONS:
-        for k, colour in enumerate(theme.seasons[season]):
-            parts.append(f'<circle cx="{x + 4 + k * 9:.1f}" cy="{y:.1f}" r="3.6" fill="{colour}"/>')
-        parts.append(text(x + 34, y + 4, season, theme.text, 11, weight="bold"))
-        x += 112
-    parts.append(f'<circle cx="{x + 6:.1f}" cy="{y:.1f}" r="8" fill="{theme.firefly}" opacity="0.22"/>')
-    parts.append(f'<circle cx="{x + 6:.1f}" cy="{y:.1f}" r="3" fill="{theme.firefly}"/>')
-    parts.append(text(x + 22, y + 4, "private contributions (count only)", theme.text, 11, weight="bold"))
+def _bezier(p0: Point, p1: Point, p2: Point, p3: Point, t: float) -> Point:
+    u = 1 - t
+    return (
+        u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
+        u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1],
+    )
+
+
+def _ribbon(points: list[Point], widths: list[float], fill: str) -> str:
+    left, right = [], []
+    for index, (x, y) in enumerate(points):
+        a = points[max(index - 1, 0)]
+        b = points[min(index + 1, len(points) - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        norm = math.hypot(dx, dy) or 1
+        nx, ny = -dy / norm * widths[index] / 2, dx / norm * widths[index] / 2
+        left.append(f"{x + nx:.1f} {y + ny:.1f}")
+        right.append(f"{x - nx:.1f} {y - ny:.1f}")
+    return f'<path d="M{"L".join(left)}L{"L".join(reversed(right))}Z" fill="{fill}"/>'
+
+
+# Per season: share of tips in leaf, leaves per tip, leaf size.
+FOLIAGE = {
+    "winter": (.55, 1, .8),
+    "spring": (1.0, 2, 1.0),
+    "summer": (1.0, 3, 1.05),
+    "autumn": (.85, 2, 1.1),
+}
+
+
+def _season_growth(
+    year: int, season: str, count: int, maximum: int, season_index: int,
+    origin: Point, heading: float, girth: float, palette: Palette, wood: str,
+    bounds: tuple[float, float, float, float], detail: float,
+    private: int = 0, maximum_private: int = 0, theme: Theme | None = None,
+) -> str:
+    ratio = _ratio(count, maximum)
+    iterations = max(1, round((3 + 3.6 * ratio) * detail**.4))
+    rng = random.Random(year * 4 + season_index)
+    segments, leaves = lsystem.turtle(lsystem.expand(iterations), heading, rng)
+    if not segments or not leaves:
+        raise RuntimeError(f"No drawable seasonal growth for {season} {year}")
+    coordinates = [
+        (x, y)
+        for segment in segments
+        for x, y in ((segment[0], segment[1]), (segment[2], segment[3]))
+    ]
+    reach = max(math.hypot(x, y) for x, y in coordinates)
+    scale = (34 + 62 * ratio) / reach
+    left, top, right, bottom = bounds
+    if not (left < origin[0] < right and top < origin[1] < bottom):
+        raise RuntimeError(f"Seasonal growth origin is outside the canvas for {season} {year}")
+    min_x, max_x = min(x for x, _ in coordinates), max(x for x, _ in coordinates)
+    min_y, max_y = min(y for _, y in coordinates), max(y for _, y in coordinates)
+    # Keep unusually tall or wide growth inside the artwork, away from its header and legend.
+    margin = 4
+    for distance, extent in (
+        (origin[0] - left - margin, -min_x), (right - origin[0] - margin, max_x),
+        (origin[1] - top - margin, -min_y), (bottom - origin[1] - margin, max_y),
+    ):
+        if extent > 0:
+            scale = min(scale, max(distance, 0) / extent)
+
+    def transform(x: float, y: float) -> Point:
+        return (round(origin[0] + scale * x, 1), round(origin[1] + scale * y, 1))
+
+    paths: dict[int, list[str]] = {}
+    ends: dict[int, Point] = {}
+    for x1, y1, x2, y2, forks in segments:
+        start, end = transform(x1, y1), transform(x2, y2)
+        move = "" if ends.get(forks) == start else f"M{start[0]} {start[1]}"
+        paths.setdefault(forks, []).append(f"{move}L{end[0]} {end[1]}")
+        ends[forks] = end
+
+    title = f"{season} {year}: {count} public commit contributions, {private} private contributions"
+    parts = [
+        f'<g class="season" data-season="{season}" data-commits="{count}" data-private="{private}">'
+        f"<title>{esc(title)}</title>"
+    ]
+    thickness = min(girth * .85, 1.3 + 2.4 * ratio)
+    for forks, commands in sorted(paths.items()):
+        stroke = max(.45, thickness * lsystem.WIDTH_DECAY**forks)
+        parts.append(
+            f'<path d="{"".join(commands)}" fill="none" stroke="{wood}" '
+            f'stroke-width="{stroke:.2f}" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+
+    if count > 0:                       # seasons without public commits stay bare
+        share, cluster, size = FOLIAGE[season]
+        if detail < .5:
+            cluster = 1
+        tips = rng.sample(leaves, max(1, round(len(leaves) * share)))
+        colours = palette[1]
+        spread = 1.6 + 2.2 * ratio
+        dots: dict[tuple[str, float], list[str]] = {}
+        for x, y, _ in tips:
+            tx, ty = transform(x, y)
+            for leaf in range(cluster):
+                if leaf:
+                    lx = min(max(tx + rng.gauss(0, spread), left), right)
+                    ly = min(max(ty + rng.gauss(0, spread), top), bottom)
+                else:
+                    lx, ly = tx, ty
+                key = (rng.choice(colours), rng.choice((.8, 1.0, 1.3)))
+                dots.setdefault(key, []).append(f"M{lx:.1f} {ly:.1f}h0")
+        parts.append('<g class="leaves" filter="url(#glow)">')
+        for (colour, weight), points in sorted(dots.items()):
+            parts.append(
+                f'<path d="{"".join(points)}" stroke="{colour}" stroke-width="{(1.9 + 1.3 * ratio) * size * weight:.1f}" '
+                f'stroke-linecap="round" opacity=".9"/>'
+            )
+        parts.append("</g>")
+    if private > 0 and theme is not None:
+        tips_xy = [transform(x, y) for x, y, _ in leaves]
+        ratio_private = _ratio(private, maximum_private)
+        glow = max(2, round((2 + 11 * ratio_private) * detail))
+        parts.append(_fireflies(tips_xy, glow, theme, rng, bounds))
+    parts.append("</g>")
     return "".join(parts)
 
 
-# --------------------------------------------------------------------- render
+def _legend(seasons: tuple[str, ...], palettes: dict[str, Palette], theme: Theme, y: float,
+            show_private: bool = False) -> str:
+    parts = []
+    for index, season in enumerate(seasons):
+        x = 28 + index * 110
+        parts.append(f'<g class="legend-marker" data-legend-season="{season}">')
+        for marker, colour in enumerate(palettes[season][1]):
+            cx = x + (marker - 1) * 5
+            if season == "winter":
+                parts.append(
+                    f'<path d="M{cx - 2} {y}h4M{cx} {y - 2}v4" fill="none" '
+                    f'stroke="{colour}" stroke-width="1.5" stroke-linecap="round"/>'
+                )
+            elif season == "summer":
+                parts.append(
+                    f'<ellipse cx="{cx}" cy="{y}" rx="3" ry="2" fill="{colour}" '
+                    f'transform="rotate(-35 {cx} {y})"/>'
+                )
+            elif season == "autumn":
+                parts.append(
+                    f'<path d="M{cx} {y - 3}l3 3l-3 3l-3 -3Z" fill="{colour}"/>'
+                )
+            else:
+                parts.append(f'<circle cx="{cx}" cy="{y}" r="2.7" fill="{colour}"/>')
+        parts.append("</g>")
+        parts.append(text(x + 12, y + 4, season, theme.text, 11, weight="bold"))
+    if show_private:
+        x = 28 + len(seasons) * 110
+        parts.append(
+            f'<circle cx="{x}" cy="{y}" r="7" fill="{theme.firefly}" opacity=".22"/>'
+            f'<circle cx="{x}" cy="{y}" r="2.6" fill="{theme.firefly}"/>'
+        )
+        parts.append(text(x + 14, y + 4, "private (count only)", theme.text, 11, weight="bold"))
+    return "".join(parts)
 
-def _render(history: dict, theme: Theme, detail: float) -> str:
+
+def validate_history(years: list[dict], seasons: tuple[str, ...]) -> list[int]:
+    if not years:
+        raise ValueError("Commit history has no season-years")
+    if any(isinstance(year["year"], bool) or not isinstance(year["year"], int) for year in years):
+        raise ValueError("Commit history season-years must be integers")
+    if any(a["year"] >= b["year"] for a, b in zip(years, years[1:])):
+        raise ValueError("Commit history season-years must be strictly increasing")
+
+    totals = []
+    for year in years:
+        if set(year["seasons"]) != set(seasons):
+            raise ValueError(f"Invalid seasons in season-year {year['year']}")
+        counts = [(year["seasons"][season]["public"], year["seasons"][season]["private"])
+                  for season in seasons]
+        if any(isinstance(n, bool) or not isinstance(n, int) or n < 0 for pair in counts for n in pair):
+            raise ValueError(f"Invalid contribution count in season-year {year['year']}")
+        # a limb's size: public commits plus a quarter of the private contributions
+        totals.append(sum(public + PRIVATE_WEIGHT * private for public, private in counts))
+    return totals
+
+
+def render_with(history: dict, theme: Theme, seasons: tuple[str, ...], summary: str) -> str:
+    for detail in (1.0, .75, .5, .25, .1, .05):
+        image = _render(history, theme, seasons, summary, detail)
+        if len(image.encode("utf-8")) < lsystem.MAX_BYTES:
+            return image
+    raise OverflowError(
+        f"Commit tree exceeds the {lsystem.MAX_BYTES:,}-byte image limit even at minimum detail"
+    )
+
+
+def _render(history: dict, theme: Theme, seasons: tuple[str, ...], summary: str, detail: float) -> str:
     years = history["years"]
-    n = len(years)
+    totals = validate_history(years, seasons)
+    maximum_year = max(totals)
+    maximum_season = max(year["seasons"][season]["public"] for year in years for season in seasons)
+    maximum_private = max(year["seasons"][season]["private"] for year in years for season in seasons)
+    has_private = maximum_private > 0
+    palettes = lsystem.LIGHT_SEASON_PALETTES if theme.name == "light" else lsystem.SEASON_PALETTES
+    bark_dark, bark_light, limb_colour = BARK[theme.name]
 
-    def pub(entry): return sum(s["public"] for s in entry["seasons"].values())
-    def priv(entry): return sum(s["private"] for s in entry["seasons"].values())
-
-    weights = [pub(e) + PRIVATE_WEIGHT * priv(e) for e in years]
-    max_weight = max(weights)
-    max_public = max(s["public"] for e in years for s in e["seasons"].values())
-    max_private = max(s["private"] for e in years for s in e["seasons"].values())
-
-    summary_text = summary(history)
-    body: list[str] = []
-    knots: list[str] = []
-    labels: list[str] = []
-    wood: list[str] = []
-    foliage: list[str] = []
-    lights: list[str] = []
-
-    for i, entry in enumerate(years):
-        frac = i / (n - 1) if n > 1 else 0.0
-        y = LOWEST_ATTACH - frac * (LOWEST_ATTACH - HIGHEST_ATTACH)
-        tx = _trunk_x(y)
-        side = -1 if i % 2 == 0 else 1
-        year = entry["year"]
-        active = weights[i] > 0
-
-        # year label sits on the side of the trunk opposite the limb
-        label_x = tx - side * (_trunk_width(y) / 2 + 9)
-        labels.append(text(label_x, y + 3.5, str(year), theme.muted, 10,
-                           anchor="start" if side == -1 else "end", halo=theme.bg))
-
-        if not active:
-            knot_x = tx + side * (_trunk_width(y) / 2 - 1)
-            knots.append(
-                f'<g><title>{year}: no contributions</title>'
-                f'<ellipse cx="{knot_x:.1f}" cy="{y:.1f}" rx="6" ry="4.5" fill="{theme.knot}"/>'
-                f'<ellipse cx="{knot_x:.1f}" cy="{y:.1f}" rx="2.6" ry="1.7" fill="{theme.bark}"/></g>'
-            )
-            continue
-
-        ratio_w = _ratio(weights[i], max_weight)
-        angle = 66 - (66 - 16) * (frac ** 1.3) if n > 1 else 40
-        envelope = 0.7 + 0.3 * math.sin(math.pi * (0.1 + 0.85 * frac))
-        length = envelope * (95 + 200 * ratio_w)
-        length = min(length, (y - TOP_LIMIT) / math.cos(math.radians(angle)), 380)
-        length = max(length, 40)
-        curve = _limb_curve(tx, y, side, angle, length)
-
-        steps = 18
-        points = [_bezier(curve, k / steps) for k in range(steps + 1)]
-        base_width = 5 + 7 * ratio_w
-        widths = [base_width * (1 - k / steps) ** 0.9 + 1.6 for k in range(steps + 1)]
-        wood.append(_ribbon(points, widths, theme.bark))
-
-        for s_index, season in enumerate(SEASONS):
-            counts = entry["seasons"][season]
-            public, private = counts["public"], counts["private"]
-            if public == 0 and private == 0:
-                continue
-            seed = year * 10 + s_index
-            rng = random.Random(seed)
-            t = SEASON_POS[season]
-            ox, oy = _bezier(curve, t)
-            tangent = _heading_at(curve, t)
-            lean = math.copysign(min(abs(tangent), 25), tangent)   # bend towards upright
-            heading = tangent - lean + (16 if s_index % 2 == 0 else -16)
-            centre = (ox, oy - 14)
-
-            title = (f"{season} {year}: {public} public commit contributions, "
-                     f"{private} private contributions")
-            if public > 0:
-                ratio_s = _ratio(public, max_public)
-                iterations = 4 + (ratio_s > 0.5)
-                if detail < 0.7:
-                    iterations = max(2, iterations - 1)
-                step = 9 + 7 * ratio_s
-                twig = lsystem.grow(iterations, (ox, oy), heading, step, seed)
-                thickness = 0.8 + 0.4 * ratio_s
-                foliage.append(
-                    f'<g class="season" data-year="{year}" data-season="{season}" '
-                    f'data-public="{public}" data-private="{private}"><title>{esc(title)}</title>'
-                    f'{_wood(twig, theme.bark, thickness)}'
-                    f'{_leaves(twig, season, theme.seasons[season], ratio_s, rng, detail)}</g>'
-                )
-                reach = step * 2.6
-                rad = math.radians(heading)
-                centre = (ox + math.sin(rad) * reach, oy - math.cos(rad) * reach)
-
-            if private > 0:
-                ratio_p = _ratio(private, max_private)
-                count = max(2, round((2 + 11 * ratio_p) * detail))
-                lights.append(
-                    f'<g class="private" data-year="{year}" data-season="{season}" '
-                    f'data-private="{private}">{_fireflies(centre[0], centre[1], 20 + 16 * ratio_p, count, theme, rng)}</g>'
-                )
-
-    # ---- assemble (back to front): panel, ground, trunk, limbs, knots, foliage, lights, text
-    trunk_ys = [GROUND_Y + 4 - k * (GROUND_Y + 4 - (HIGHEST_ATTACH - 22)) / 24 for k in range(25)]
-    trunk_pts = [(_trunk_x(yy), yy) for yy in trunk_ys]
-    trunk_widths = [_trunk_width(yy) for yy in trunk_ys]
-    shine_pts = [(px - w * 0.2, py) for (px, py), w in zip(trunk_pts, trunk_widths)]
-    shine_widths = [w * 0.22 for w in trunk_widths]
-
-    roots = []
-    for direction, spread in ((-1, 52), (1, 60), (-1, 28), (1, 30)):
-        pts = [(W / 2 + direction * spread * (k / 5) ** 0.9, GROUND_Y + 2 + 11 * (k / 5) ** 0.6) for k in range(6)]
-        roots.append(_ribbon(pts, [14 - 2 * k for k in range(6)], theme.bark))
-
-    body.append(f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" '
-                f'fill="{theme.bg}" stroke="{theme.border}"/>')
-    body.append(f'<ellipse cx="{W / 2}" cy="{GROUND_Y + 12}" rx="330" ry="20" fill="{theme.ground}"/>')
-    body.extend(roots)
-    body.append(_ribbon(trunk_pts, trunk_widths, theme.bark))
-    body.append(_ribbon(shine_pts, shine_widths, theme.bark_light, 0.45))
-    body.extend(wood)
-    body.extend(knots)
-    body.extend(foliage)
-    body.extend(lights)
-    body.extend(labels)
-    body.append(text(28, 38, "Commit garden", theme.text, 18, weight="bold"))
-    body.append(_legend(theme, H - 62))
-    body.append(text(28, H - 36, summary_text, theme.muted, 12))
-    body.append(text(28, H - 16, "One limb per active season-year: oldest at the roots, newest in the crown. "
-                     "Knots mark quiet years.", theme.muted, 10))
-
-    description = (f"A tree grown from contribution history. {summary_text}. "
-                   "Each active season-year is a limb with seasonal foliage for public commits and "
-                   "cyan fireflies for private contributions; empty years are knots.")
-    style = (
-        "@media (prefers-reduced-motion: no-preference){"
-        ".ff{animation:twinkle 3.6s ease-in-out infinite}}"
+    width = 900
+    height = 588 + max(0, 18 * (len(years) - 1) - 196)
+    centre, base, top = width / 2, height - 116, 214
+    rng = random.Random(years[0]["year"])
+    title = f"Commit tree for {history['login']}: {summary}"
+    description = (
+        "Each active season-year is a limb with seasonal foliage. "
+        "The oldest year is at the roots, the newest at the crown, and empty years are knots. "
+        "Winter starts in the previous December."
+    )
+    parts = [svg_open(width, height, theme, title), f"<desc>{esc(description)}</desc>"]
+    parts.append(
+        "<defs>"
+        f'<linearGradient id="bark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{bark_dark}"/>'
+        f'<stop offset=".55" stop-color="{bark_light}"/><stop offset="1" stop-color="{bark_dark}"/></linearGradient>'
+        f'<linearGradient id="limb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{bark_light}"/>'
+        f'<stop offset="1" stop-color="{limb_colour}"/></linearGradient>'
+        '<linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">'
+        + "".join(
+            f'<stop offset="{index / (len(AURORA) - 1):.2f}" stop-color="{colour}"/>'
+            for index, colour in enumerate(AURORA)
+        )
+        + "</linearGradient>"
+        '<filter id="glow"><feGaussianBlur stdDeviation=".9" result="b"/>'
+        '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+        "</defs>"
+        "<style>"
+        "@keyframes sway{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}"
         "@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}"
+        ".limb{animation:sway 9s ease-in-out infinite}"
+        ".ff{animation:twinkle 3.6s ease-in-out infinite}"
+        "@media(prefers-reduced-motion:reduce){.limb,.ff{animation:none}}"
+        "</style>"
     )
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        f'role="img" aria-labelledby="t d" font-family="{FONT}">'
-        f'<title id="t">Commit garden</title><desc id="d">{esc(description)}</desc>'
-        f"<style>{style}</style>" + "".join(body) + "</svg>\n"
+    parts.append(text(28, 33, "COMMIT GARDEN", theme.text, 20, weight="bold"))
+    parts.append(text(28, 58, "Every active season-year grows a limb"
+                      + ("; cyan fireflies are private work." if has_private else ", with foliage for its seasons."),
+                      theme.muted, 12))
+    parts.append(
+        f'<path d="M0 {base + 6}Q{width * .175:.1f} {base - 20} {width * .35:.1f} {base - 6}'
+        f'T{width * .7:.1f} {base - 2}T{width} {base + 2}V{height}H0Z" '
+        f'fill="{theme.panel}" opacity=".55"/>'
+        f'<rect x="0" y="{base + 14}" width="{width}" height="2" fill="url(#aurora)" opacity=".7"/>'
     )
+
+    spacing = (base - 62 - top) / max(len(years) - 1, 1)
+    anchors = [top if len(years) == 1 else base - 62 - index * spacing for index in range(len(years))]
+
+    # Each limb grows on the lighter side of the tree, and the trunk leans away from it.
+    sides: dict[int, int] = {}
+    weight = 0.0
+    for index, total in enumerate(totals):
+        if total:
+            side = -1 if weight >= 0 else 1
+            if sides and abs(weight) < .35:
+                side = -list(sides.values())[-1]
+            sides[index] = side
+            weight += side * _ratio(total, maximum_year)
+    knots = [(centre, base + 2.0), (centre - 3.0, base - 30.0)]
+    drift, slope = -3.0, 0.0
+    for index, y in enumerate(anchors):
+        drift += slope * (knots[-1][1] - y)
+        drift = max(-26.0, min(26.0, drift))
+        knots.append((centre + drift, y))
+        if index in sides:
+            slope = slope * .4 - sides[index] * (.08 + .2 * _ratio(totals[index], maximum_year)) + rng.uniform(-.03, .03)
+
+    def spline(y: float) -> float:
+        for (x1, y1), (x2, y2) in zip(knots, knots[1:]):
+            if y >= y2:
+                return x1 + (x2 - x1) * (y1 - y) / (y1 - y2)
+        return knots[-1][0]
+
+    crown = knots[-1][1]
+    trunk = [(spline(y), y) for y in (base + 2 + (crown - base - 2) * step / 200 for step in range(201))]
+    for _ in range(3):  # round the corners off the leaning trunk
+        trunk = [
+            (sum(x for x, _ in trunk[max(i - 6, 0):i + 7]) / len(trunk[max(i - 6, 0):i + 7]), y)
+            for i, (_, y) in enumerate(trunk)
+        ]
+
+    def trunk_x(y: float) -> float:
+        return min(trunk, key=lambda point: abs(point[1] - y))[0]
+
+    rows = []
+    limbs = []
+    for index, (year, total, y) in enumerate(zip(years, totals, anchors)):
+        x = trunk_x(y)
+        rows.append((year, total, x, y))
+        if total:
+            limbs.append((index, year, total, x, y))
+
+    branches = []
+    for order, (index, year, total, x, y) in enumerate(limbs):
+        ratio = _ratio(total, maximum_year)
+        side = sides[index]
+        height_fraction = .5 if len(years) == 1 else index / (len(years) - 1)
+        leader = order == len(limbs) - 1 and len(limbs) > 1
+        lean = (12 if leader else 60 - 30 * height_fraction) + rng.uniform(-5, 5)
+        length = (56 + 122 * ratio) * (1 - .25 * height_fraction)
+
+        def direction(degrees: float) -> Point:
+            return (side * math.sin(math.radians(degrees)), -math.cos(math.radians(degrees)))
+
+        # Limbs leave the trunk reaching outwards, then turn up towards the light.
+        out, aim, up = direction(lean + 16), direction(lean), direction(max(lean - 26, 0))
+        # Leave room inside the artwork for the foliage at the limb's tip.
+        length = min(length, (y - 84 - 34) / -aim[1], (width / 2 - 54) / abs(aim[0] or 1))
+        end = (x + aim[0] * length, y + aim[1] * length)
+        c1 = (x + out[0] * length * .4, y + out[1] * length * .4)
+        c2 = (end[0] - up[0] * length * .32, end[1] - up[1] * length * .32)
+        curve = [_bezier((x, y), c1, c2, end, step / 16) for step in range(17)]
+        thickness = 2.6 + 5 * ratio
+        widths = [.9 + (thickness - .9) * (1 - step / 16) ** 1.3 for step in range(17)]
+        motion_rng = random.Random(year["year"] * 97)
+        duration = 7 + motion_rng.uniform(0, 3)
+        delay = motion_rng.uniform(0, duration)
+        public_total = sum(year["seasons"][s]["public"] for s in seasons)
+        private_total = sum(year["seasons"][s]["private"] for s in seasons)
+        label = (f"{year['year']} season-year: {public_total} public commit contributions, "
+                 f"{private_total} private contributions")
+        branch = [
+            f'<g class="limb" data-year="{year["year"]}" data-commits="{total}" data-anchor-y="{y:.1f}" '
+            f'style="transform-origin:{x:.1f}px {y:.1f}px;animation-duration:{duration:.1f}s;'
+            f'animation-delay:-{delay:.1f}s"><title>{esc(label)}</title>',
+            _ribbon(curve, widths, "url(#limb)"),
+        ]
+        active = [
+            (season, year["seasons"][season]["public"], year["seasons"][season]["private"])
+            for season in seasons
+            if year["seasons"][season]["public"] or year["seasons"][season]["private"]
+        ]
+        # The year's last season carries the limb on; earlier ones fork off on alternating sides.
+        for slot, (season, count, private) in enumerate(active):
+            last = slot == len(active) - 1
+            t = 1.0 if last else .34 + .5 * slot / max(len(active) - 2, 1) + rng.uniform(-.03, .03)
+            if len(active) == 2 and not last:
+                t = .55 + rng.uniform(-.03, .03)
+            position = round(min(t, 1.0) * 16)
+            origin = curve[position]
+            a, b = curve[max(position - 1, 0)], curve[min(position + 1, 16)]
+            heading = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+            if not last:
+                fork = -side if slot % 2 == 0 else side
+                heading += fork * (42 + rng.uniform(-6, 6))
+            branch.append(_season_growth(
+                year["year"], season, count, maximum_season, seasons.index(season),
+                origin, heading, widths[position], palettes[season], limb_colour,
+                (20, 84, width - 20, base - 12), detail,
+                private, maximum_private, theme,
+            ))
+        branch.append("</g>")
+        branches.append("".join(branch))
+
+    # The trunk's girth carries the combined width of all limbs above it.
+    limb_widths = [(y, 2.6 + 5 * _ratio(total, maximum_year)) for _, _, total, _, y in limbs]
+    widths = [
+        math.sqrt(2.4**2 + sum(w**2 for limb_y, w in limb_widths if limb_y < y)) * 1.05
+        + 22 * math.exp(-(base - y) / 16)
+        for _, y in trunk
+    ]
+    for angle, length, root_width in ((188, 46, 9), (168, 30, 6), (-8, 50, 10), (12, 28, 6), (178, 20, 5), (2, 18, 5)):
+        end = (centre + math.cos(math.radians(angle)) * length, base + 5 + abs(math.sin(math.radians(angle))) * 4)
+        start = (centre + math.cos(math.radians(angle)) * 6, base - 10)
+        bend = (centre + math.cos(math.radians(angle)) * length * .45, base + 1)
+        line = [_bezier(start, bend, bend, end, step / 14) for step in range(15)]
+        parts.append(_ribbon(line, [root_width * (1 - step / 15) + .6 for step in range(15)], "url(#bark)"))
+    parts.extend(branches)
+    tip_x, tip_y = trunk[-1]
+    parts.append(
+        f'<g class="trunk">{_ribbon(trunk, widths, "url(#bark)")}'
+        f'<circle cx="{tip_x:.1f}" cy="{tip_y:.1f}" r="{widths[-1] / 2:.1f}" fill="{bark_light}"/></g>'
+    )
+
+    for offset, colour, opacity in ((-.30, bark_dark, .55), (-.05, bark_dark, .35), (.18, bark_dark, .45), (-.38, NORD8, .18)):
+        fibre_rng = random.Random(int(offset * 100))
+        line = []
+        for index in range(0, len(trunk) - 30, 3):
+            (x, y), w = trunk[index], widths[index]
+            a, b = trunk[max(index - 1, 0)], trunk[min(index + 1, len(trunk) - 1)]
+            norm = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+            nx, ny = -(b[1] - a[1]) / norm, (b[0] - a[0]) / norm
+            wobble = offset + fibre_rng.uniform(-.03, .03)
+            line.append(f"{x + nx * w * wobble:.1f} {y + ny * w * wobble:.1f}")
+        parts.append(
+            f'<path d="M{"L".join(line)}" fill="none" stroke="{colour}" stroke-width=".7" '
+            f'stroke-linecap="round" opacity="{opacity}"/>'
+        )
+
+    for year, total, x, y in rows:
+        if not total:
+            label = f"{year['year']} season-year: no contributions"
+            parts.append(
+                f'<g class="quiet-year" data-year="{year["year"]}" data-commits="0" data-anchor-y="{y:.1f}">'
+                f'<title>{esc(label)}</title><ellipse cx="{x:.1f}" cy="{y:.1f}" rx="2.4" ry="3.6" '
+                f'fill="{bark_dark}" stroke="{bark_light}" stroke-width=".6" opacity=".9"/></g>'
+            )
+    if not maximum_year:
+        parts.append(text(width / 2, 130, "No contributions recorded yet.", theme.muted, 13, anchor="middle"))
+
+    parts.append(_legend(seasons, palettes, theme, base + 34, has_private))
+    parts.append(text(28, base + 66, summary, theme.text, 12))
+    parts.append(text(
+        28, base + 86,
+        "Oldest at the roots, newest in the crown. Sizes use a logarithmic scale"
+        + ("; private work counts for a quarter." if has_private else "."),
+        theme.muted, 10,
+    ))
+    through = date.fromisoformat(history["through"])
+    through_text = f"{through.day} {MONTHS[through.month - 1]} {through.year}"
+    parts.append(text(
+        28, base + 102,
+        f"Counts through {through_text} UTC. Winter begins in the previous December; empty years are knots.",
+        theme.muted, 10,
+    ))
+    parts.append("</svg>")
+    return "".join(parts)
 
 
 def render(history: dict, theme: Theme) -> str:
-    """Render the tree; thins the foliage if the SVG would be too heavy."""
-    validate_history(history)
-    svg = ""
-    for detail in (1.0, 0.65, 0.4):
-        svg = _render(history, theme, detail)
-        if len(svg.encode("utf-8")) <= MAX_BYTES:
-            break
-    return svg
+    """Render the tree for one theme."""
+    return render_with(history, theme, HISTORY_SEASONS, history_summary(history))
