@@ -11,7 +11,7 @@
   📍 Lucknow, India
 </p>
 
-## About me
+## About me 
 
 I build backend services in Python and FastAPI, retrieval-augmented (RAG) assistants, and the Docker, Jenkins, Kubernetes and AWS setup that ships them.
 
