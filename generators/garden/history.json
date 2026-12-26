@@ -1,6 +1,6 @@
 {
  "login": "kamleshsingh2097",
- "through": "2026-12-24",
+ "through": "2026-12-26",
  "source": "GitHub contribution counts: public commits plus private contribution counts",
  "years": [
   {
@@ -108,7 +108,7 @@
    "seasons": {
     "winter": {
      "public": 26,
-     "private": 24,
+     "private": 25,
      "repos": 6
     },
     "spring": {
