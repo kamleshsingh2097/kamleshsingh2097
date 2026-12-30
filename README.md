@@ -11,13 +11,45 @@
   📍 Lucknow, India
 </p>
 
-## About me 
+## About me
 
 I build backend services in Python and FastAPI, retrieval-augmented (RAG) assistants, and the Docker, Jenkins, Kubernetes and AWS setup that ships them.
 
 Most of the AI and DevOps work below I taught myself during my internship training. I wrote each piece up as a step-by-step guide as I went, because explaining something is the quickest way to find out whether I really understand it.
 
 I like work where I can measure the result: a cost I cut, a request that no longer double-books a seat, an assistant that says "I don't know" instead of guessing.
+
+## 🔥 The hearth
+
+<p align="center">
+  <!-- hearth-image:start --><img src="assets/hearth-7a38352f45.webp" width="100%" alt="The hearth: a painted clearing whose fire visitors feed"><!-- hearth-image:end -->
+</p>
+
+This fire is tended by visitors. Pick an ingredient, submit the issue that opens, and the hearth redraws itself in a few minutes.
+
+<table align="center">
+  <tr>
+    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Ccopper-dust&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Copper dust</b></a><br>emerald flames</td>
+    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cmoonpetal&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Moonpetal</b></a><br>violet flames</td>
+    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cpinecone&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Pinecone</b></a><br>bright orange flames</td>
+    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Csilverleaf&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Silverleaf</b></a><br>white-gold flames</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cfrostroot&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Frostroot</b></a><br>ice-blue flames</td>
+    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cdragon-scale&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Dragon scale</b></a><br>a tall crimson flame</td>
+    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Celderwood&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Elderwood</b></a><br>amber flames</td>
+    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cspring-water&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Spring water</b></a><br>douses the fire</td>
+  </tr>
+</table>
+
+<details>
+<summary>How the fire works</summary>
+
+<br>
+
+The two most-added ingredients set the main flame colours and a third adds flickers. The six rune stones remember the latest offerings. Spring water douses everything added before it. Offerings burn out after 3 days, and each visitor can add up to 3 in any 24 hours. Your GitHub username is recorded with your offering in this public repository.
+
+</details>
 
 ## 🌳 Commit garden
 
@@ -120,7 +152,8 @@ Wrote custom HTML and JavaScript for existing websites, built user interfaces wi
 |------|--------------|
 | Commit garden | `generators/garden`: adapted from Marie-Lynne Block's open generator (see [NOTICE.md](NOTICE.md)). My part is the history fetch (public commits plus private counts) and the private-work fireflies. A nightly workflow refreshes the counts and redraws the tree, committing only when something changed. |
 | Toolbox | `generators/toolbox`: one SVG drawn from `toolbox.yaml`, rebuilt by a workflow whenever the file changes. No logo or badge services. |
-| Light and dark | Every image has both versions and the browser picks one. |
+| Hearth | `generators/brazier`: a visitor's issue starts a workflow that updates the fire, renders an animated WebP from AI-generated base art (see [NOTICE.md](NOTICE.md)), then closes and locks the issue. |
+| Light and dark | The garden and toolbox have both versions and the browser picks one. The hearth is always a night scene. |
 | Privacy | The history file stores counts only. Private repository names are never requested. |
 | Checks | Unit tests cover the season logic, the history parsing, the privacy rule and the SVG output. |
 
