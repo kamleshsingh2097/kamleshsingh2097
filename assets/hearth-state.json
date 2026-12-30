@@ -1,4 +1,11 @@
 {
   "version": 1,
-  "offerings": []
+  "offerings": [
+    {
+      "ingredient": "moonpetal",
+      "by": "kamleshsingh2097",
+      "at": "2026-12-30T12:31:17Z",
+      "issue": 1
+    }
+  ]
 }
