@@ -33,6 +33,12 @@ The branching grammar follows Alex Bespoyasov's article
 [Generating Trees on Canvas using TypeScript and OOP](https://bespoyasov.me/blog/generating-trees-on-canvas-using-typescript-and-oop/),
 the same article her generator cites.
 
+## Hearth artwork
+
+`generators/brazier/base1200.png`, the painted clearing behind the hearth, is AI-generated art
+made with Google Gemini. I resized it and removed the Gemini sparkle mark. The animated hearth
+images are drawn from it by my renderer, which adds the fire, smoke and rune colours in code.
+
 ## Colours
 
 [Nord](https://www.nordtheme.com), a public colour scheme.

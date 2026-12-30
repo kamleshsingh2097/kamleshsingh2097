@@ -1,0 +1,65 @@
+name: hearth
+
+# Visitors open a "hearth|<ingredient>" issue; this adds it to the fire and redraws the hearth.
+# The schedule lets offerings expire. Uses only the built-in GITHUB_TOKEN.
+# No issue field is ever placed in a shell command: the script reads issues from the API as JSON.
+
+on:
+  issues:
+    types: [opened, reopened]
+  schedule:
+    - cron: "43 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  tend:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'hearth')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # on the job, so that skipped runs for other issues never displace a waiting run
+    concurrency:
+      group: hearth
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the newest commit, not the one from when this run was queued
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install renderer dependencies
+        run: pip install -r generators/brazier/requirements.txt
+
+      - name: Add offerings and redraw the hearth
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO_OWNER: ${{ github.repository_owner }}
+        run: python -m generators.brazier.run update --results "$RUNNER_TEMP/hearth-results.json"
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- 'assets/hearth-*' README.md
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git commit -m "chore(hearth): tend the fire"
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
+
+      - name: Reply to, close and lock the issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m generators.brazier.run reply --results "$RUNNER_TEMP/hearth-results.json"

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "offerings": [
+    {"ingredient": "elderwood", "by": "visitor-one", "at": "2026-12-28T09:00:00Z", "issue": 1},
+    {"ingredient": "spring-water", "by": "visitor-two", "at": "2026-12-28T18:30:00Z", "issue": 2},
+    {"ingredient": "dragon-scale", "by": "visitor-three", "at": "2026-12-29T07:15:00Z", "issue": 3},
+    {"ingredient": "frostroot", "by": "visitor-one", "at": "2026-12-29T12:40:00Z", "issue": 4},
+    {"ingredient": "dragon-scale", "by": "visitor-four", "at": "2026-12-29T21:05:00Z", "issue": 5},
+    {"ingredient": "silverleaf", "by": "visitor-two", "at": "2026-12-30T06:20:00Z", "issue": 6}
+  ]
+}
