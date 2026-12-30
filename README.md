@@ -22,7 +22,7 @@ I like work where I can measure the result: a cost I cut, a request that no long
 ## 🔥 The hearth
 
 <p align="center">
-  <!-- hearth-image:start --><img src="assets/hearth-7a38352f45.webp" width="100%" alt="The hearth: a painted clearing whose fire visitors feed"><!-- hearth-image:end -->
+  <!-- hearth-image:start --><img src="assets/hearth-147e32be18.webp" width="100%" alt="The hearth: a painted clearing whose fire visitors feed"><!-- hearth-image:end -->
 </p>
 
 This fire is tended by visitors. Pick an ingredient, submit the issue that opens, and the hearth redraws itself in a few minutes.
