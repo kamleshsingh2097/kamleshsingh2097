@@ -45,6 +45,12 @@ images are drawn from it by my renderer, which adds the fire, smoke and rune col
 made with Google Gemini. `generators/shelf/build.py` crops the five relics, crossfades each
 loop, replaces the garbled plaque lettering with real text and covers the Gemini sparkle mark.
 
+## Ingredient card artwork
+
+`assets/cards/*.webp`, the eight clickable cards under the hearth, are cut from an AI-generated
+video made with Google Gemini. `generators/cards/build.py` crops the cards, keeps each border and
+its lettering still, loops the artwork forward and back, and covers the Gemini sparkle marks.
+
 ## Colours
 
 [Nord](https://www.nordtheme.com), a public colour scheme.

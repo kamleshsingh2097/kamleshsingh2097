@@ -29,16 +29,16 @@ This fire is tended by visitors. Pick an ingredient, submit the issue that opens
 
 <table align="center">
   <tr>
-    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Ccopper-dust&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Copper dust</b></a><br>emerald flames</td>
-    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cmoonpetal&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Moonpetal</b></a><br>violet flames</td>
-    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cpinecone&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Pinecone</b></a><br>bright orange flames</td>
-    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Csilverleaf&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Silverleaf</b></a><br>white-gold flames</td>
+    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Ccopper-dust&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/copper-dust.webp" width="100%" alt="Add Copper Dust: emerald flames"></a></td>
+    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cmoonpetal&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/moonpetal.webp" width="100%" alt="Add Moonpetal: violet flames"></a></td>
+    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cpinecone&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/pinecone.webp" width="100%" alt="Add Pinecone: Golden Sparks"></a></td>
+    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Csilverleaf&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/silverleaf.webp" width="100%" alt="Add Silverleaf: white-gold flames"></a></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cfrostroot&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Frostroot</b></a><br>ice-blue flames</td>
-    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cdragon-scale&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Dragon scale</b></a><br>a tall crimson flame</td>
-    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Celderwood&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Elderwood</b></a><br>amber flames</td>
-    <td align="center"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cspring-water&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><b>Spring water</b></a><br>douses the fire</td>
+    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cfrostroot&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/frostroot.webp" width="100%" alt="Add Frostroot: ice-blue flames"></a></td>
+    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cdragon-scale&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/dragon-scale.webp" width="100%" alt="Add Dragon Scale: a tall crimson flame"></a></td>
+    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Celderwood&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/elderwood.webp" width="100%" alt="Add Elderwood: calm amber flames"></a></td>
+    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cspring-water&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/spring-water.webp" width="100%" alt="Add Spring Water: cools the fire to coals"></a></td>
   </tr>
 </table>
 
@@ -155,10 +155,11 @@ Wrote custom HTML and JavaScript for existing websites, built user interfaces wi
 | Commit garden | `generators/garden`: adapted from Marie-Lynne Block's open generator (see [NOTICE.md](NOTICE.md)). My part is the history fetch (public commits plus private counts) and the private-work fireflies. A nightly workflow refreshes the counts and redraws the tree, committing only when something changed. |
 | Toolbox | `generators/toolbox`: one SVG drawn from `toolbox.yaml`, rebuilt by a workflow whenever the file changes. No logo or badge services. |
 | Hearth | `generators/brazier`: a visitor's issue starts a workflow that updates the fire, renders an animated WebP from AI-generated base art (see [NOTICE.md](NOTICE.md)), then closes and locks the issue. |
+| Ingredient cards | `generators/cards`: eight animated cards cut from an AI-generated video (see [NOTICE.md](NOTICE.md)). Only the artwork moves, and each card opens a pre-filled issue. |
 | Relic shelf | `generators/shelf`: five animated tiles cut from an AI-generated video (see [NOTICE.md](NOTICE.md)), with the plaque text redrawn in code. Each tile links to its project. |
-| Light and dark | The garden and toolbox have both versions and the browser picks one. The hearth and relic shelf are always dark scenes. |
+| Light and dark | The garden and toolbox have both versions and the browser picks one. The hearth, ingredient cards and relic shelf are always dark scenes. |
 | Privacy | The history file stores counts only. Private repository names are never requested. |
-| Checks | Unit tests cover the season logic, the history parsing, the privacy rule, the SVG output and the relic shelf tiles. |
+| Checks | Unit tests cover the season logic, the history parsing, the privacy rule, the SVG output, the ingredient cards and the relic shelf tiles. |
 
 </details>
 
