@@ -10,13 +10,6 @@
   <sub><i>↑ This dial burns the same flame as the hearth below — add an ingredient to shift its color.</i></sub>
 </p>
 
-<p align="center">
-  <a href="mailto:kamleshsingh2097@gmail.com">Email</a> &nbsp;·&nbsp;
-  <a href="https://in.linkedin.com/in/kamlesh-singh-95139828a">LinkedIn</a> &nbsp;·&nbsp;
-  <a href="https://github.com/kamleshsingh2097">GitHub</a> &nbsp;·&nbsp;
-  📍 Lucknow, India
-</p>
-
 ## About me
 
 I build backend services in Python and FastAPI, retrieval-augmented (RAG) assistants, and the Docker, Jenkins, Kubernetes and AWS setup that ships them.
