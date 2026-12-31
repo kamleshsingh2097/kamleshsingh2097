@@ -28,7 +28,7 @@ I like work where I can measure the result: a cost I cut, a request that no long
 ## 🔥 The hearth
 
 <p align="center">
-  <!-- hearth-image:start --><img src="assets/hearth-382eb41a6f.webp" width="100%" alt="The hearth: a painted clearing whose fire visitors feed"><!-- hearth-image:end -->
+  <!-- hearth-image:start --><img src="assets/hearth-e89b043835.webp" width="100%" alt="The hearth: a painted clearing whose fire visitors feed"><!-- hearth-image:end -->
 </p>
 
 This fire is tended by visitors. Pick an ingredient, submit the issue that opens, and the hearth redraws itself in a few minutes.
@@ -47,7 +47,7 @@ This fire is tended by visitors. Pick an ingredient, submit the issue that opens
 
 
 <p align="center">
-  <!-- hearth-status:start --><sub>♨️ Doused &nbsp;·&nbsp; Latest: Spring Water &nbsp;·&nbsp; 4 offerings in the hearth</sub><!-- hearth-status:end -->
+  <!-- hearth-status:start --><sub>🔥 Burning violet &nbsp;·&nbsp; Latest: Moonpetal &nbsp;·&nbsp; 5 offerings in the hearth</sub><!-- hearth-status:end -->
 </p>
 
 <details>
