@@ -39,6 +39,12 @@ the same article her generator cites.
 made with Google Gemini. I resized it and removed the Gemini sparkle mark. The animated hearth
 images are drawn from it by my renderer, which adds the fire, smoke and rune colours in code.
 
+## Relic shelf artwork
+
+`assets/relics/*.webp`, the animated shelf above the projects, is cut from an AI-generated video
+made with Google Gemini. `generators/shelf/build.py` crops the five relics, crossfades each
+loop, replaces the garbled plaque lettering with real text and covers the Gemini sparkle mark.
+
 ## Colours
 
 [Nord](https://www.nordtheme.com), a public colour scheme.

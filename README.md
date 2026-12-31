@@ -84,6 +84,8 @@ The tree is built on top of [Marie-Lynne Block's open commit-tree generator](htt
 
 ## 🚀 Projects
 
+<p align="center"><a href="https://github.com/kamleshsingh2097/rag-vector-search"><img src="assets/relics/rag.webp" width="20%" alt="Agentic RAG: FastAPI, FAISS, Ripgrep"></a><a href="https://github.com/milles1234/RustDetector"><img src="assets/relics/rust.webp" width="20%" alt="RustDetector: YOLO, ONNX, FastAPI"></a><a href="https://github.com/kamleshsingh2097/The-Exceptions2"><img src="assets/relics/tickets.webp" width="20%" alt="Event Ticketing: FastAPI, PostgreSQL"></a><a href="https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/01-jenkins-ecr-alb-aws.md"><img src="assets/relics/cicd.webp" width="20%" alt="AWS CI/CD: Jenkins, Docker, ECR"></a><a href="https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/02-kubeadm-cluster-liferay-postgres-nginx.md"><img src="assets/relics/k8s.webp" width="20%" alt="K8s and Grafana: kubeadm, EKS, Loki"></a></p>
+
 ### AI and backend
 
 **Agentic RAG, built two ways** &nbsp;·&nbsp; [vector search](https://github.com/kamleshsingh2097/rag-vector-search) &nbsp;·&nbsp; [ripgrep agent](https://github.com/kamleshsingh2097/rag-ripgrep-agent)  
@@ -153,9 +155,10 @@ Wrote custom HTML and JavaScript for existing websites, built user interfaces wi
 | Commit garden | `generators/garden`: adapted from Marie-Lynne Block's open generator (see [NOTICE.md](NOTICE.md)). My part is the history fetch (public commits plus private counts) and the private-work fireflies. A nightly workflow refreshes the counts and redraws the tree, committing only when something changed. |
 | Toolbox | `generators/toolbox`: one SVG drawn from `toolbox.yaml`, rebuilt by a workflow whenever the file changes. No logo or badge services. |
 | Hearth | `generators/brazier`: a visitor's issue starts a workflow that updates the fire, renders an animated WebP from AI-generated base art (see [NOTICE.md](NOTICE.md)), then closes and locks the issue. |
-| Light and dark | The garden and toolbox have both versions and the browser picks one. The hearth is always a night scene. |
+| Relic shelf | `generators/shelf`: five animated tiles cut from an AI-generated video (see [NOTICE.md](NOTICE.md)), with the plaque text redrawn in code. Each tile links to its project. |
+| Light and dark | The garden and toolbox have both versions and the browser picks one. The hearth and relic shelf are always dark scenes. |
 | Privacy | The history file stores counts only. Private repository names are never requested. |
-| Checks | Unit tests cover the season logic, the history parsing, the privacy rule and the SVG output. |
+| Checks | Unit tests cover the season logic, the history parsing, the privacy rule, the SVG output and the relic shelf tiles. |
 
 </details>
 
