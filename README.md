@@ -18,6 +18,14 @@ Most of the AI and DevOps work below I taught myself during my internship traini
 
 I like work where I can measure the result: a cost I cut, a request that no longer double-books a seat, an assistant that says "I don't know" instead of guessing.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/divider/divider-light.svg">
+    <img alt="" src="assets/divider/divider-light.svg" width="100%">
+  </picture>
+</p>
+
 ## 🔥 The hearth
 
 <p align="center">
@@ -83,6 +91,14 @@ The tree is built on top of [Marie-Lynne Block's open commit-tree generator](htt
   </picture>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/divider/divider-light.svg">
+    <img alt="" src="assets/divider/divider-light.svg" width="100%">
+  </picture>
+</p>
+
 ## 🚀 Projects
 
 <p align="center"><a href="https://github.com/kamleshsingh2097/rag-vector-search"><img src="assets/relics/rag.webp" width="20%" alt="Agentic RAG: FastAPI, FAISS, Ripgrep"></a><a href="https://github.com/milles1234/RustDetector"><img src="assets/relics/rust.webp" width="20%" alt="RustDetector: YOLO, ONNX, FastAPI"></a><a href="https://github.com/kamleshsingh2097/The-Exceptions2"><img src="assets/relics/tickets.webp" width="20%" alt="Event Ticketing: FastAPI, PostgreSQL"></a><a href="https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/01-jenkins-ecr-alb-aws.md"><img src="assets/relics/cicd.webp" width="20%" alt="AWS CI/CD: Jenkins, Docker, ECR"></a><a href="https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/02-kubeadm-cluster-liferay-postgres-nginx.md"><img src="assets/relics/k8s.webp" width="20%" alt="K8s and Grafana: kubeadm, EKS, Loki"></a></p>
@@ -91,15 +107,36 @@ The tree is built on top of [Marie-Lynne Block's open commit-tree generator](htt
 
 **Agentic RAG, built two ways** &nbsp;·&nbsp; [vector search](https://github.com/kamleshsingh2097/rag-vector-search) &nbsp;·&nbsp; [ripgrep agent](https://github.com/kamleshsingh2097/rag-ripgrep-agent)  
 *Python, FastAPI, FAISS, sentence-transformers, OpenAI Agents SDK, Gemini, Pydantic, Docker*  
+Refuses to answer when nothing relevant is found, and cites its sources.
+
+<details>
+<summary>Details</summary>
+
 I built the same document Q&A assistant twice to compare how it retrieves. One uses FAISS vector search: it rewrites follow-up questions using the chat history, refuses to answer when nothing is close enough, and cites its sources. In the other, an agent calls ripgrep as a tool. I chose that on purpose for exact names and rare terms, which embeddings tend to blur. Both return Pydantic-validated answers.
+
+</details>
 
 **ML-based early detection of equipment corrosion** &nbsp;·&nbsp; [code](https://github.com/milles1234/RustDetector)  
 *Python, FastAPI, ONNX Runtime, OpenCV, NumPy, Docker*  
+I led the model pipeline and built the FastAPI backend (team of four).
+
+<details>
+<summary>Details</summary>
+
 A YOLO-based ONNX model for real-time inspection. I led the model pipeline (preprocessing, inference, post-processing with NMS and bounding-box mapping), built the FastAPI backend for image upload and batch inference, and handled the integration and Docker setup that ties the services together. It produces annotated images with detection counts, severity levels and inspection reports. A team of four; teammates built the React and TypeScript frontend.
+
+</details>
 
 **Online event ticket booking platform** &nbsp;·&nbsp; [code](https://github.com/kamleshsingh2097/The-Exceptions2)  
 *Python, FastAPI, Streamlit, PostgreSQL*  
+Row-level locking stops two people booking the same seat.
+
+<details>
+<summary>Details</summary>
+
 A role-based platform for event creation, seat management, booking, validation and refunds. I designed the PostgreSQL schema (users, venues, events, seats, orders, tickets) and made seat booking concurrency-safe with row-level locking, so two people can never book the same seat.
+
+</details>
 
 ### DevOps and cloud
 
@@ -107,15 +144,36 @@ Full step-by-step guides for these are in [devops-showcase](https://github.com/k
 
 **CI/CD on AWS with Jenkins** &nbsp;·&nbsp; [guide](https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/01-jenkins-ecr-alb-aws.md)  
 *Jenkins, Docker, ECR, EC2, ALB, VPC peering, IAM, SSM Parameter Store*  
+About $58 a month, with rollback on a failed health check.
+
+<details>
+<summary>Details</summary>
+
 A `git push` triggers Jenkins, which builds the images, pushes them to private ECR repositories and deploys behind an Application Load Balancer across two peered VPCs. A failed health check restores the previous release. I chose plain Docker on EC2 over EKS: about $58 a month for the whole setup, against about $73 for EKS alone. The app is an existing open-source MERN project ([StudyLaneX](https://github.com/shruti-Verma64894/StudyLaneX), by shruti-Verma64894). The AWS setup and pipeline are mine.
+
+</details>
 
 **A four-VM Kubernetes cluster with monitoring** &nbsp;·&nbsp; [cluster guide](https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/02-kubeadm-cluster-liferay-postgres-nginx.md) &nbsp;·&nbsp; [monitoring guide](https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/03-loki-prometheus-grafana-monitoring.md)  
 *Kubernetes (kubeadm), Calico, Helm, Nginx, PostgreSQL, Prometheus, Grafana, Loki, Alloy*  
+Four VMs with autoscaling, self-healing, central logs and metrics.
+
+<details>
+<summary>Details</summary>
+
 A kubeadm cluster of four VMs across two physical machines, running Liferay with PostgreSQL behind Nginx, with autoscaling and self-healing. On top of it I set up central logging and metrics with Loki, Prometheus and Grafana. Liferay here is a workload I deployed, not something I developed.
+
+</details>
 
 **Liferay and PostgreSQL on AWS EKS at low cost** &nbsp;·&nbsp; [guide](https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/04-liferay-eks-postgres-low-cost.md)  
 *Amazon EKS, kubectl, VPC, NAT gateway, Spot instances, EBS*  
+A low-cost test setup where an afternoon's run billed under a dollar.
+
+<details>
+<summary>Details</summary>
+
 I built the network by hand (VPC, public and private subnets, internet gateway and NAT gateway), ran one Spot node with PostgreSQL on an EBS volume inside the cluster, and wrote down how to delete every resource in the right order. The control plane alone costs about $73 a month, so an afternoon's test run billed under a dollar. Liferay here is a workload I deployed, not something I developed.
+
+</details>
 
 ## 💼 Experience
 
@@ -156,6 +214,7 @@ Wrote custom HTML and JavaScript for existing websites, built user interfaces wi
 | Name banner | `generators/header`: one SVG each for light and dark, drawn in code. The hearth workflow redraws them so the flame on the dial matches the fire. |
 | Commit garden | `generators/garden`: adapted from Marie-Lynne Block's open generator (see [NOTICE.md](NOTICE.md)). My part is the history fetch (public commits plus private counts) and the private-work fireflies. A nightly workflow refreshes the counts and redraws the tree, committing only when something changed. |
 | Toolbox | `generators/toolbox`: one SVG drawn from `toolbox.yaml`, rebuilt by a workflow whenever the file changes. No logo or badge services. |
+| Dividers | `generators/divider`: clockwork dividers drawn in code, one each for light and dark. The hearth workflow redraws them in the colour of the fire. |
 | Hearth | `generators/brazier`: a visitor's issue starts a workflow that updates the fire, renders an animated WebP from AI-generated base art (see [NOTICE.md](NOTICE.md)), then closes and locks the issue. |
 | Ingredient cards | `generators/cards`: eight animated cards cut from an AI-generated video (see [NOTICE.md](NOTICE.md)). Only the artwork moves, and each card opens a pre-filled issue. |
 | Relic shelf | `generators/shelf`: five animated tiles cut from an AI-generated video (see [NOTICE.md](NOTICE.md)), with the plaque text redrawn in code. Each tile links to its project. |
@@ -165,8 +224,18 @@ Wrote custom HTML and JavaScript for existing websites, built user interfaces wi
 
 </details>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/divider/divider-light.svg">
+    <img alt="" src="assets/divider/divider-light.svg" width="100%">
+  </picture>
+</p>
 
 <p align="center">
   <i>"Building reliable applications with automation, performance, and clarity."</i>
+</p>
+
+<p align="center">
+  <sub><a href="#-the-hearth">Tend the fire before you go ↑</a></sub>
 </p>
