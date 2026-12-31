@@ -27,20 +27,18 @@ I like work where I can measure the result: a cost I cut, a request that no long
 
 This fire is tended by visitors. Pick an ingredient, submit the issue that opens, and the hearth redraws itself in a few minutes.
 
-<table align="center">
-  <tr>
-    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Ccopper-dust&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/copper-dust.webp" width="100%" alt="Add Copper Dust: emerald flames"></a></td>
-    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cmoonpetal&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/moonpetal.webp" width="100%" alt="Add Moonpetal: violet flames"></a></td>
-    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cpinecone&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/pinecone.webp" width="100%" alt="Add Pinecone: Golden Sparks"></a></td>
-    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Csilverleaf&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/silverleaf.webp" width="100%" alt="Add Silverleaf: white-gold flames"></a></td>
-  </tr>
-  <tr>
-    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cfrostroot&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/frostroot.webp" width="100%" alt="Add Frostroot: ice-blue flames"></a></td>
-    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cdragon-scale&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/dragon-scale.webp" width="100%" alt="Add Dragon Scale: a tall crimson flame"></a></td>
-    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Celderwood&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/elderwood.webp" width="100%" alt="Add Elderwood: calm amber flames"></a></td>
-    <td width="25%"><a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cspring-water&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/spring-water.webp" width="100%" alt="Add Spring Water: cools the fire to coals"></a></td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Ccopper-dust&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/copper-dust.webp" width="23%" alt="Add Copper Dust: emerald flames"></a>
+  <a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cmoonpetal&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/moonpetal.webp" width="23%" alt="Add Moonpetal: violet flames"></a>
+  <a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cpinecone&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/pinecone.webp" width="23%" alt="Add Pinecone: Golden Sparks"></a>
+  <a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Csilverleaf&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/silverleaf.webp" width="23%" alt="Add Silverleaf: white-gold flames"></a>
+  <br>
+  <a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cfrostroot&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/frostroot.webp" width="23%" alt="Add Frostroot: ice-blue flames"></a>
+  <a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cdragon-scale&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/dragon-scale.webp" width="23%" alt="Add Dragon Scale: a tall crimson flame"></a>
+  <a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Celderwood&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/elderwood.webp" width="23%" alt="Add Elderwood: calm amber flames"></a>
+  <a href="https://github.com/kamleshsingh2097/kamleshsingh2097/issues/new?title=hearth%7Cspring-water&body=Just+submit+this+issue.+The+hearth+reads+only+the+title."><img src="assets/cards/spring-water.webp" width="23%" alt="Add Spring Water: cools the fire to coals"></a>
+</p>
+
 
 <details>
 <summary>How the fire works</summary>
