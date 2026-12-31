@@ -21,12 +21,25 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 W, H = 880, 128
 NAME = "Kamlesh Singh"
-TAGLINE = "BACKEND · AI · CLOUD"
+# the rotating line under the name, and each phrase's (values, keyTimes) over one loop
+PHRASES = (
+    "Software Engineering Intern",
+    "FastAPI · Python · RAG",
+    "Docker · Kubernetes · Cloud",
+    "Shipping intelligence, one pipeline at a time.",
+)
+FADES = (
+    ("1;1;0;0;1", "0;0.19;0.22;0.97;1"),
+    ("0;0;1;1;0;0", "0;0.22;0.25;0.44;0.47;1"),
+    ("0;0;1;1;0;0", "0;0.47;0.50;0.69;0.72;1"),
+    ("0;0;1;1;0;0", "0;0.72;0.75;0.94;0.97;1"),
+)
+LOOP = 16                       # seconds
 FONT = "Georgia, 'Times New Roman', serif"
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 CX, CY = 72, 64                 # centre of the dial
 TICKS = 16
-TEXT_X = 136                    # left edge of the name and tagline
+TEXT_X = 136                    # left edge of the name and rotating line
 
 
 @dataclass(frozen=True)
@@ -40,16 +53,17 @@ class Palette:
     sky: str                    # moon and sparkles
     doused: str                 # accent when spring water has put the fire out
     cold: str                   # accent when nothing is in the hearth
-    muted: str                  # tagline and smoke
+    muted: str                  # rotating line, and smoke over a burning fire
+    smoke: str                  # smoke over a doused fire
     glow: float                 # strength of the halo behind the flame
 
 
 DARK = Palette("dark", top="#121622", bottom="#182334", text="#F1E9DA", ring="#8C9AB5",
                border="#2A3448", sky="#F1E9DA", doused="#8FA6C0", cold="#737B8C",
-               muted="#A9B4C8", glow=0.6)
+               muted="#A9B4C8", smoke="#B8C4D9", glow=0.6)
 LIGHT = Palette("light", top="#F6F3EE", bottom="#ECE5DA", text="#26262F", ring="#857A69",
                 border="#D5CCBD", sky="#6F6557", doused="#4F6680", cold="#6E6A66",
-                muted="#5F584D", glow=0.3)
+                muted="#5F584D", smoke="#525B6B", glow=0.3)
 PALETTES = (DARK, LIGHT)
 
 # flame accent per ingredient; the light tints are darker so they stay legible on stone
@@ -135,13 +149,16 @@ def _core(colour: str, burning: bool) -> str:
             f'<g transform="translate({-CX} -68)">{path}</g></g></g>')
 
 
-def _smoke(colour: str) -> str:
+def _smoke(palette: Palette, doused: bool) -> str:
+    """Two wisps half a loop apart. A doused fire's are heavier and travel further."""
+    colour, width, peak, drift = ((palette.smoke, 2.2, 0.7, "0 7;0 -12") if doused
+                                  else (palette.muted, 1.3, 0.5, "0 5;0 -8"))
     wisps = []
     for d, begin in zip(SMOKE, (0, -3)):
-        wisps.append(f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="1.3" '
+        wisps.append(f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="{width}" '
                      f'stroke-linecap="round" opacity="0">'
-                     + _animate("opacity", "0;0.5;0", 6, begin)
-                     + _move("translate", "0 5;0 -8", 6, begin) + "</path>")
+                     + _animate("opacity", f"0;{peak};0", 6, begin)
+                     + _move("translate", drift, 6, begin) + "</path>")
     return "".join(wisps)
 
 
@@ -161,6 +178,17 @@ def _orbit_dot(colour: str) -> str:
     return (f'<circle {at} r="7" fill="{colour}" opacity="0.3">'
             + _animate("r", "5;9;5", 3.6) + _animate("opacity", "0.4;0.08;0.4", 3.6)
             + f'</circle><circle {at} r="4" fill="{colour}"/>')
+
+
+def _phrases(colour: str) -> str:
+    """Stacked lines that take turns. Only the first shows where animation does not run."""
+    lines = []
+    for i, (phrase, (values, times)) in enumerate(zip(PHRASES, FADES)):
+        lines.append(f'<text x="{TEXT_X + 1}" y="105" fill="{colour}" font-family="{SANS}" '
+                     f'font-size="18" letter-spacing="0.5" opacity="{int(i == 0)}">{phrase}'
+                     f'<animate attributeName="opacity" values="{values}" keyTimes="{times}" '
+                     f'dur="{LOOP}s" repeatCount="indefinite"/></text>')
+    return "".join(lines)
 
 
 def render(palette: Palette, fire: Fire) -> str:
@@ -189,13 +217,12 @@ def render(palette: Palette, fire: Fire) -> str:
         + _core(colour, burning)
         + _line(BOWL, palette.text, 1.6)
         + _line(LEGS, palette.text, 1.6)
-        + (_smoke(palette.muted) if fire.status != "cold" else "")
+        + (_smoke(palette, fire.status == "doused") if fire.status != "cold" else "")
         + (_embers(colour) if burning else "")
         + f'<text x="{TEXT_X}" y="64" fill="{palette.text}" font-family="{FONT}" '
         f'font-size="44">{NAME}</text>'
         f'<rect x="{TEXT_X + 1}" y="80" width="56" height="2" rx="1" fill="{colour}"/>'
-        f'<text x="{TEXT_X + 1}" y="105" fill="{palette.muted}" font-family="{SANS}" '
-        f'font-size="17" letter-spacing="4">{TAGLINE}</text>'
+        + _phrases(palette.muted)
         + _line(MOON, palette.sky, 1.8)
         + sparkles
         + stars

@@ -2,12 +2,12 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/header/header-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/header/header-light.svg">
-    <img alt="Kamlesh Singh" src="assets/header/header-light.svg" width="100%">
+    <img alt="Kamlesh Singh — Software Engineering Intern · FastAPI &amp; Python · RAG &amp; ML · DevOps &amp; Cloud" src="assets/header/header-light.svg" width="100%">
   </picture>
 </h1>
 
 <p align="center">
-  Software Engineering Intern &nbsp;·&nbsp; FastAPI &amp; Python &nbsp;·&nbsp; RAG &amp; ML &nbsp;·&nbsp; DevOps &amp; Cloud
+  <sub><i>↑ This dial burns the same flame as the hearth below — add an ingredient to shift its color.</i></sub>
 </p>
 
 <p align="center">

@@ -19,6 +19,10 @@ HEX = re.compile(r"#[0-9A-F]{6}")
 DARK_RUNES = (None,) * 6
 COLD = Fire("cold", 0.0, (), DARK_RUNES)
 DOUSED = Fire("doused", 0.0, (), DARK_RUNES)
+PHRASES = ["Software Engineering Intern", "FastAPI · Python · RAG",
+           "Docker · Kubernetes · Cloud", "Shipping intelligence, one pipeline at a time."]
+SUMMARY = ("Kamlesh Singh — Software Engineering Intern · FastAPI &amp; Python · RAG &amp; ML "
+           "· DevOps &amp; Cloud")
 BURNING = {key: Fire("burning", 1.0, (key,), DARK_RUNES)
            for key in INGREDIENTS if key != "spring-water"}
 FIRES = (*BURNING.values(), DOUSED, COLD)
@@ -46,8 +50,44 @@ class RenderTests(unittest.TestCase):
                     self.assertEqual(root.get("aria-label"), "Kamlesh Singh")
                     self.assertEqual(root.find(f"{SVG}title").text, "Kamlesh Singh")
                     self.assertEqual([t.text for t in root.iter(f"{SVG}text")],
-                                     ["Kamlesh Singh", "BACKEND · AI · CLOUD"])
-                    self.assertLess(len(svg.encode()), 12 * 1024)
+                                     ["Kamlesh Singh", *PHRASES])
+                    self.assertLess(len(svg.encode()), 14 * 1024)
+
+    def test_rotating_phrases_take_turns_over_16_seconds(self):
+        for palette in build.PALETTES:
+            root = ET.fromstring(build.render(palette, COLD))
+            lines = list(root.iter(f"{SVG}text"))[1:]
+            self.assertEqual([line.get("opacity") for line in lines], ["1", "0", "0", "0"])
+            self.assertEqual(len({(line.get("x"), line.get("y")) for line in lines}), 1)
+            tracks = []
+            for line in lines:
+                animate = line.find(f"{SVG}animate")
+                self.assertEqual(animate.get("attributeName"), "opacity")
+                self.assertEqual(animate.get("dur"), "16s")
+                self.assertEqual(animate.get("repeatCount"), "indefinite")
+                times = [float(t) for t in animate.get("keyTimes").split(";")]
+                values = [float(v) for v in animate.get("values").split(";")]
+                self.assertEqual((times[0], times[-1], len(times)), (0, 1, len(values)))
+                self.assertEqual(times, sorted(times))
+                tracks.append(list(zip(times, values)))
+            for step in range(1001):
+                t = step / 1000
+                shown = 0
+                for track in tracks:
+                    for (t0, v0), (t1, v1) in zip(track, track[1:]):
+                        if t0 <= t <= t1:
+                            shown += v0 + (v1 - v0) * (t - t0) / (t1 - t0) > 1e-9
+                            break
+                self.assertLessEqual(shown, 1, f"two phrases overlap at {t}")
+
+    def test_doused_smoke_is_heavier_than_burning_smoke(self):
+        for palette in build.PALETTES:
+            for fire, width, colour in ((DOUSED, "2.2", palette.smoke),
+                                        (BURNING["pinecone"], "1.3", palette.muted)):
+                root = ET.fromstring(build.render(palette, fire))
+                wisps = [p for p in root.iter(f"{SVG}path") if p.get("d") in build.SMOKE]
+                self.assertEqual({(p.get("stroke-width"), p.get("stroke")) for p in wisps},
+                                 {(width, colour)})
 
     def test_glow_dot_and_rule_take_the_accent(self):
         for palette in build.PALETTES:
@@ -139,8 +179,10 @@ class CommittedTests(unittest.TestCase):
         for theme in ("dark", "light"):
             self.assertIn(f'<source media="(prefers-color-scheme: {theme})" '
                           f'srcset="assets/header/header-{theme}.svg">', heading[1])
-        self.assertIn('<img alt="Kamlesh Singh" src="assets/header/header-light.svg" width="100%">',
+        self.assertIn(f'<img alt="{SUMMARY}" src="assets/header/header-light.svg" width="100%">',
                       heading[1])
+        self.assertIn("This dial burns the same flame as the hearth below", readme)
+        self.assertNotIn("Software Engineering Intern &nbsp;", readme)    # the old role line
 
 
 if __name__ == "__main__":
