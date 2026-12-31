@@ -2,8 +2,8 @@
 
     python -m generators.header.build
 
-A hearth dial on the left, the name beside it, a crescent moon and sparkles on the right.
-The dial's flame core and orbiting dot take the colour of the fire in assets/hearth-state.json.
+A clock-face hearth dial on the left, the name beside it, a cropped astrolabe on the right.
+The flame and the dials' accents take the colour of the fire in assets/hearth-state.json.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from ..brazier.rules import VERSION, Fire, fire_from, parse_state
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-W, H = 880, 128
+W, H = 880, 176
 NAME = "Kamlesh Singh"
 # the rotating line under the name, and each phrase's (values, keyTimes) over one loop
 PHRASES = (
@@ -37,9 +37,10 @@ FADES = (
 LOOP = 16                       # seconds
 FONT = "Georgia, 'Times New Roman', serif"
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-CX, CY = 72, 64                 # centre of the dial
-TICKS = 16
-TEXT_X = 136                    # left edge of the name and rotating line
+CX, CY = 88, 88                 # centre of the hearth dial
+AX = 836                        # centre x of the astrolabe, cropped by the right edge
+TEXT_X = 192                    # left edge of the name
+NUMERALS = ("XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI")
 
 
 @dataclass(frozen=True)
@@ -50,7 +51,6 @@ class Palette:
     text: str
     ring: str                   # dial lines
     border: str
-    sky: str                    # moon and sparkles
     doused: str                 # accent when spring water has put the fire out
     cold: str                   # accent when nothing is in the hearth
     muted: str                  # rotating line, and smoke over a burning fire
@@ -59,10 +59,10 @@ class Palette:
 
 
 DARK = Palette("dark", top="#121622", bottom="#182334", text="#F1E9DA", ring="#8C9AB5",
-               border="#2A3448", sky="#F1E9DA", doused="#8FA6C0", cold="#737B8C",
-               muted="#A9B4C8", smoke="#B8C4D9", glow=0.6)
+               border="#2A3448", doused="#8FA6C0", cold="#737B8C",
+               muted="#A9B4C8", smoke="#B8C4D9", glow=0.55)
 LIGHT = Palette("light", top="#F6F3EE", bottom="#ECE5DA", text="#26262F", ring="#857A69",
-                border="#D5CCBD", sky="#6F6557", doused="#4F6680", cold="#6E6A66",
+                border="#D5CCBD", doused="#4F6680", cold="#6E6A66",
                 muted="#5F584D", smoke="#525B6B", glow=0.3)
 PALETTES = (DARK, LIGHT)
 
@@ -76,17 +76,31 @@ ACCENTS = {
               "elderwood": "#80481A", "spring-water": LIGHT.doused},
 }
 
-FLAME = ("M72 35C76 45 87 50 87 60C87 66 80 69 72 69C64 69 57 66 57 60"
-         "C57 53 62 49 63 43C67 47 69 46 72 35Z")
-FLAME_CORE = "M72 49C74 55 80 57 80 62.5C80 66 76.5 68 72 68C67.5 68 64 66 64 62.5C64 57 70 55 72 49Z"
-BOWL = "M52 71H92L85 80H59Z"
-LEGS = "M61 80L57 88M72 80V87M83 80L87 88"
-SMOKE = ("M68 36C62 30 73 25 67 17", "M77 39C83 33 73 27 79 20")
+# the flame's resting shape, then the shapes it flickers through
+FLAME_FRAMES = (
+    "M88 56C90 68 105 74 105 90C105 101 98 108 88 108C78 108 71 101 71 91C71 83 76 79 78 71C81 76 83 78 84 79C82 70 84 63 88 56Z",
+    "M92 57C89 69 104 76 105 91C106 101 98 108 88 108C78 108 70 101 71 90C72 82 77 77 75 68C80 73 83 76 85 77C84 68 88 62 92 57Z",
+    "M84 56C88 68 106 73 105 89C105 101 98 108 88 108C78 108 71 101 71 92C71 84 77 81 80 73C82 77 83 79 85 80C80 71 80 63 84 56Z",
+)
+CORE_FRAMES = (
+    "M88 76C90 85 98 88 98 97C98 103 94 107 88 107C82 107 78 103 78 98C78 90 86 87 88 76Z",
+    "M85 77C89 85 97 90 97 98C97 104 93 107 88 107C82 107 78 103 78 97C78 90 85 87 85 77Z",
+    "M91 76C90 85 99 89 98 97C97 103 94 107 88 107C82 107 79 103 79 98C79 91 89 86 91 76Z",
+)
+FLAME, FLAME_CORE = FLAME_FRAMES[0], CORE_FRAMES[0]
+BOWL = "M70 111Q88 117 106 111"
+SMOKE = ("M84 52C78 46 89 41 83 33", "M93 55C99 49 89 43 95 35")
 # x, drift, seconds per rise, start offset
-EMBERS = ((65, -6, 3.1, -0.4), (70, 3, 3.9, -1.7), (76, -3, 4.3, -2.9), (80, 6, 3.5, -2.2))
-MOON = "M798 41A16 16 0 1 0 808 66A15 15 0 0 1 798 41Z"
-SPARKLES = ((752, 40, 5), (826, 88, 4), (724, 82, 3))     # x, y, radius
-MICRO_STARS = ((640, 36, 2.5), (690, 26, 2), (710, 58, 1.8))
+EMBERS = ((80, -5, 3.1, -0.4), (92, 5, 3.9, -1.7), (97, 3, 3.5, -2.2))
+# x, y, radius, seconds per twinkle
+SPARKLES = ((560, 34, 5, 4.5), (622, 62, 3, 3.5), (668, 28, 3.5, 3.75),
+            (596, 140, 3, 3.5), (690, 148, 4.5, 4.25), (520, 58, 2.5, 3.25))
+# threads running to the astrolabe: path, line opacity, seconds for the dot to travel
+THREADS = (("M150 48C300 22 520 70 732 79", 0.3, 11),
+           ("M150 130C300 158 520 112 732 100", 0.3, 15),
+           ("M150 135C300 166 520 134 732 111", 0.18, 19))
+# the reference design's own violet tints; other accents are lightened to match
+REFERENCE_TINTS = {"#B999F2": ("#DCC8FF", "#FFF8EC"), "#6A4BB3": ("#A98CE6", "#F3ECFF")}
 
 
 def accent(palette: Palette, fire: Fire) -> str:
@@ -96,23 +110,48 @@ def accent(palette: Palette, fire: Fire) -> str:
     return palette.doused if fire.status == "doused" else palette.cold
 
 
-def _line(d: str, colour: str, width: float, extra: str = "") -> str:
+def _line(d: str, colour: str, width: float, opacity: float = 1) -> str:
     return (f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="{width}" '
-            f'stroke-linecap="round" stroke-linejoin="round"{extra}/>')
+            f'opacity="{opacity}" stroke-linecap="round"/>')
 
 
-def _ring(radius: int, colour: str, extra: str = "") -> str:
-    return (f'<circle cx="{CX}" cy="{CY}" r="{radius}" fill="none" stroke="{colour}" '
-            f'stroke-width="1.4"{extra}/>')
+def _ring(cx: int, r: float, colour: str, width: float, opacity: float = 1,
+          extra: str = "") -> str:
+    return (f'<circle cx="{cx}" cy="{CY}" r="{r}" fill="none" stroke="{colour}" '
+            f'stroke-width="{width}" opacity="{opacity}"{extra}/>')
 
 
-def _ticks() -> str:
-    """Short radial marks, like a ring of standing stones seen from above."""
+def _spin(content: str, cx: int, seconds: int, reverse: bool = False) -> str:
+    start, end = (360, 0) if reverse else (0, 360)
+    return (f'<g>{content}<animateTransform attributeName="transform" type="rotate" '
+            f'from="{start} {cx} {CY}" to="{end} {cx} {CY}" dur="{seconds}s" '
+            'repeatCount="indefinite"/></g>')
+
+
+def _ticks(cx: int, inner: int, outer: int, count: int, skip: int = 0) -> str:
+    """Radial marks clockwise from 12 o'clock, leaving out every skip-th one."""
     marks = []
-    for i in range(TICKS):
-        x, y = math.cos(math.tau * i / TICKS), math.sin(math.tau * i / TICKS)
-        marks.append(f"M{CX + 37 * x:.2f} {CY + 37 * y:.2f}L{CX + 42 * x:.2f} {CY + 42 * y:.2f}")
+    for i in range(count):
+        if skip and i % skip == 0:
+            continue
+        x, y = math.sin(math.tau * i / count), -math.cos(math.tau * i / count)
+        marks.append(f"M{cx + inner * x:.2f} {CY + inner * y:.2f}"
+                     f"L{cx + outer * x:.2f} {CY + outer * y:.2f}")
     return "".join(marks)
+
+
+def _mix(colour: str, amount: float) -> str:
+    """Lighten a hex colour towards white."""
+    channels = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    return "#" + "".join(f"{round(c + (255 - c) * amount):02X}" for c in channels)
+
+
+def _tints(palette: Palette, colour: str) -> tuple[str, str]:
+    """The base of the flame body and the fill of its heart."""
+    if colour in REFERENCE_TINTS:
+        return REFERENCE_TINTS[colour]
+    heart = "#FFF8EC" if palette.name == "dark" else _mix(colour, 0.9)
+    return _mix(colour, 0.45), heart
 
 
 def _sparkle(x: int, y: int, r: float) -> str:
@@ -132,21 +171,18 @@ def _move(kind: str, values: str, seconds: float, begin: float = 0) -> str:
 
 def _halo(burning: bool) -> str:
     """Soft light behind the flame; it breathes only while the fire burns."""
-    circle = f'<circle cx="{CX}" cy="58" r="36" fill="url(#glow)"'
+    circle = f'<circle cx="{CX}" cy="{CY}" r="56" fill="url(#glow)"'
     if not burning:
         return circle + ' opacity="0.5"/>'
-    return (circle + ">" + _animate("opacity", "0.75;1;0.8;0.95;0.75", 4.6)
-            + _animate("r", "34;38;35;37;34", 4.6) + "</circle>")
+    return circle + ">" + _animate("opacity", "0.7;1;0.8;0.95;0.7", 4.6) + "</circle>"
 
 
-def _core(colour: str, burning: bool) -> str:
-    """The inner flame, which stretches from its base while the fire burns."""
-    path = f'<path d="{FLAME_CORE}" fill="{colour}"/>'
+def _flame(frames: tuple[str, ...], fill: str, seconds: float, burning: bool) -> str:
+    """One layer of the flame, which changes shape only while the fire burns."""
+    path = f'<path d="{frames[0]}" fill="{fill}"'
     if not burning:
-        return path
-    flicker = _move("scale", "1 1;0.93 1.1;1.05 0.95;0.97 1.06;1 1", 2.8)
-    return (f'<g transform="translate({CX} 68)"><g>{flicker}'
-            f'<g transform="translate({-CX} -68)">{path}</g></g></g>')
+        return path + "/>"
+    return path + ">" + _animate("d", ";".join((*frames, frames[0])), seconds) + "</path>"
 
 
 def _smoke(palette: Palette, doused: bool) -> str:
@@ -165,26 +201,80 @@ def _smoke(palette: Palette, doused: bool) -> str:
 def _embers(colour: str) -> str:
     sparks = []
     for x, drift, seconds, begin in EMBERS:
-        sparks.append(f'<circle cx="{x}" cy="46" r="1.6" fill="{colour}" opacity="0">'
-                      + _animate("cy", "46;12", seconds, begin)
+        sparks.append(f'<circle cx="{x}" cy="66" r="1.3" fill="{colour}" opacity="0">'
+                      + _animate("cy", "66;46", seconds, begin)
                       + _animate("cx", f"{x};{x + drift}", seconds, begin)
                       + _animate("opacity", "0;1;0", seconds, begin) + "</circle>")
     return "".join(sparks)
 
 
-def _orbit_dot(colour: str) -> str:
-    offset = 46 * math.cos(math.pi / 4)     # on the outer ring, up and to the right
-    at = f'cx="{CX + offset:.2f}" cy="{CY - offset:.2f}"'
-    return (f'<circle {at} r="7" fill="{colour}" opacity="0.3">'
-            + _animate("r", "5;9;5", 3.6) + _animate("opacity", "0.4;0.08;0.4", 3.6)
-            + f'</circle><circle {at} r="4" fill="{colour}"/>')
+def _astrolabe(palette: Palette, colour: str) -> str:
+    """Threads, twinkling stars and the layered dial cropped by the right edge."""
+    ring = palette.ring
+    threads = "".join(
+        _line(d, ring, 0.8, opacity)
+        + f'<circle r="2" fill="{colour}" opacity="0.8">'
+        + f'<animateMotion path="{d}" dur="{seconds}s" repeatCount="indefinite"/></circle>'
+        for d, opacity, seconds in THREADS)
+    stars = "".join(
+        f'<path d="{_sparkle(x, y, r)}" fill="{ring}">'
+        + _animate("opacity", "0.25;0.9;0.25", seconds) + "</path>"
+        for x, y, r, seconds in SPARKLES)
+    return (
+        threads + stars
+        + _ring(AX, 132, ring, 0.8, 0.35) + _ring(AX, 112, ring, 1, 0.5)
+        + _spin(_line(_ticks(AX, 103, 111, 90), ring, 0.9, 0.5), AX, 180)
+        + _spin(_ring(AX, 90, ring, 5, 0.22, ' stroke-dasharray="3 4.07"'), AX, 90, True)
+        + _ring(AX, 72, ring, 0.8, 0.45)
+        + _spin(_ring(AX, 56, colour, 1.5, 0.7, ' stroke-dasharray="60 28"')
+                + f'<circle cx="{AX}" cy="16" r="3.5" fill="{colour}"/>', AX, 40)
+        + _spin(_line(_ticks(AX, 22, 44, 12), ring, 0.8, 0.4), AX, 60, True)
+        + _ring(AX, 14, ring, 1, 0.6)
+        + f'<circle cx="{AX}" cy="{CY}" r="3" fill="{colour}"/>'
+    )
+
+
+def _numerals(colour: str) -> str:
+    marks = []
+    for i, numeral in enumerate(NUMERALS):
+        x = CX + 59 * math.sin(math.tau * i / 12)
+        y = CY - 59 * math.cos(math.tau * i / 12) + 2.6
+        marks.append(f'<text x="{x:.2f}" y="{y:.2f}" text-anchor="middle" '
+                     f'font-family="Georgia,serif" font-size="7.5" fill="{colour}">{numeral}</text>')
+    return "".join(marks)
+
+
+def _hearth_dial(palette: Palette, colour: str) -> str:
+    """The clock face around the flame. Its dot circles the rim in every state."""
+    ring = palette.ring
+    studs = "".join(
+        f'<circle cx="{x}" cy="{y}" r="2.2" fill="{palette.top}" stroke="{ring}"/>'
+        for x, y in ((124.77, 51.23), (124.77, 124.77), (51.23, 124.77), (51.23, 51.23)))
+    rim_dot = (f'<circle cx="{CX}" cy="11" r="3.5" fill="{colour}"/>'
+               f'<circle cx="{CX}" cy="11" r="6.5" fill="none" stroke="{colour}" '
+               'stroke-width="1" opacity="0.5"/>')
+    return (
+        _ring(CX, 77, ring, 1.4) + _ring(CX, 74, ring, 0.6, 0.6)
+        + _spin(_line(_ticks(CX, 69, 73, 72, 6), ring, 0.8, 0.8)
+                + _line(_ticks(CX, 66, 73, 12), ring, 1.8), CX, 120)
+        + _numerals(ring)
+        + _ring(CX, 52, ring, 1, 0.9)
+        + _spin(_ring(CX, 47, ring, 4, 0.55, ' stroke-dasharray="2.46 2.46"')
+                + _ring(CX, 44.5, ring, 0.8), CX, 48, True)
+        + _spin(_ring(CX, 40, colour, 2, 1,
+                      ' stroke-dasharray="42 20 8 20" stroke-linecap="round"'), CX, 30)
+        + _ring(CX, 36, ring, 0.7, 0.8, ' stroke-dasharray="1 3"')
+        + studs
+        + _spin(rim_dot, CX, 12)
+        + _spin(f'<path d="M88 33L90.5 38.5L88 44L85.5 38.5Z" fill="{colour}"/>', CX, 8)
+    )
 
 
 def _phrases(colour: str) -> str:
     """Stacked lines that take turns. Only the first shows where animation does not run."""
     lines = []
     for i, (phrase, (values, times)) in enumerate(zip(PHRASES, FADES)):
-        lines.append(f'<text x="{TEXT_X + 1}" y="105" fill="{colour}" font-family="{SANS}" '
+        lines.append(f'<text x="{TEXT_X + 1}" y="130" fill="{colour}" font-family="{SANS}" '
                      f'font-size="18" letter-spacing="0.5" opacity="{int(i == 0)}">{phrase}'
                      f'<animate attributeName="opacity" values="{values}" keyTimes="{times}" '
                      f'dur="{LOOP}s" repeatCount="indefinite"/></text>')
@@ -194,9 +284,7 @@ def _phrases(colour: str) -> str:
 def render(palette: Palette, fire: Fire) -> str:
     colour = accent(palette, fire)
     burning = fire.status == "burning"
-    sparkles = "".join(f'<path d="{_sparkle(*s)}" fill="{palette.sky}"/>' for s in SPARKLES)
-    stars = "".join(f'<path d="{_sparkle(*s)}" fill="{palette.sky}" opacity="0.6"/>'
-                    for s in MICRO_STARS)
+    lift, heart = _tints(palette, colour)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
         f'role="img" aria-label="{NAME}"><title>{NAME}</title>'
@@ -205,27 +293,27 @@ def render(palette: Palette, fire: Fire) -> str:
         '</linearGradient><radialGradient id="glow">'
         f'<stop offset="0" stop-color="{colour}" stop-opacity="{palette.glow}"/>'
         f'<stop offset="1" stop-color="{colour}" stop-opacity="0"/>'
-        '</radialGradient></defs>'
+        '</radialGradient><linearGradient id="fire" x1="0" y1="1" x2="0" y2="0">'
+        f'<stop offset="0" stop-color="{lift}"/><stop offset="0.6" stop-color="{colour}"/>'
+        '</linearGradient><clipPath id="card">'
+        f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="13" fill="{palette.top}"/>'
+        '</clipPath></defs>'
         f'<rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="14" fill="url(#bg)" '
         f'stroke="{palette.border}" stroke-width="1"/>'
+        + f'<g clip-path="url(#card)">{_astrolabe(palette, colour)}</g>'
         + _halo(burning)
-        + _ring(46, palette.ring)
-        + _line(_ticks(), palette.ring, 1.8)
-        + _ring(33, palette.ring, ' stroke-dasharray="3 4"')
-        + _orbit_dot(colour)
-        + _line(FLAME, palette.text, 1.6)
-        + _core(colour, burning)
-        + _line(BOWL, palette.text, 1.6)
-        + _line(LEGS, palette.text, 1.6)
+        + _hearth_dial(palette, colour)
+        + '<g transform="translate(88 90) scale(1.16) translate(-88 -90)">'
+        + _flame(FLAME_FRAMES, "url(#fire)", 2.2, burning)
+        + _flame(CORE_FRAMES, heart, 1.5, burning)
+        + "</g>"
+        + _line(BOWL, palette.ring, 1.8)
         + (_smoke(palette, fire.status == "doused") if fire.status != "cold" else "")
         + (_embers(colour) if burning else "")
-        + f'<text x="{TEXT_X}" y="64" fill="{palette.text}" font-family="{FONT}" '
+        + f'<text x="{TEXT_X}" y="86" fill="{palette.text}" font-family="{FONT}" '
         f'font-size="44">{NAME}</text>'
-        f'<rect x="{TEXT_X + 1}" y="80" width="56" height="2" rx="1" fill="{colour}"/>'
+        f'<rect x="{TEXT_X + 1}" y="103" width="56" height="2" rx="1" fill="{colour}"/>'
         + _phrases(palette.muted)
-        + _line(MOON, palette.sky, 1.8)
-        + sparkles
-        + stars
         + "</svg>\n"
     )
 

@@ -46,17 +46,17 @@ class RenderTests(unittest.TestCase):
                 with self.subTest(theme=palette.name, status=fire.status, flames=fire.flames):
                     svg = build.render(palette, fire)
                     root = ET.fromstring(svg)
-                    self.assertEqual(root.get("viewBox"), "0 0 880 128")
+                    self.assertEqual(root.get("viewBox"), "0 0 880 176")
                     self.assertEqual(root.get("aria-label"), "Kamlesh Singh")
                     self.assertEqual(root.find(f"{SVG}title").text, "Kamlesh Singh")
                     self.assertEqual([t.text for t in root.iter(f"{SVG}text")],
-                                     ["Kamlesh Singh", *PHRASES])
-                    self.assertLess(len(svg.encode()), 14 * 1024)
+                                     [*build.NUMERALS, "Kamlesh Singh", *PHRASES])
+                    self.assertLess(len(svg.encode()), 20 * 1024)
 
     def test_rotating_phrases_take_turns_over_16_seconds(self):
         for palette in build.PALETTES:
             root = ET.fromstring(build.render(palette, COLD))
-            lines = list(root.iter(f"{SVG}text"))[1:]
+            lines = [t for t in root.iter(f"{SVG}text") if t.text in PHRASES]
             self.assertEqual([line.get("opacity") for line in lines], ["1", "0", "0", "0"])
             self.assertEqual(len({(line.get("x"), line.get("y")) for line in lines}), 1)
             tracks = []
@@ -89,7 +89,7 @@ class RenderTests(unittest.TestCase):
                 self.assertEqual({(p.get("stroke-width"), p.get("stroke")) for p in wisps},
                                  {(width, colour)})
 
-    def test_glow_dot_and_rule_take_the_accent(self):
+    def test_flame_dials_and_rule_take_the_accent(self):
         for palette in build.PALETTES:
             for fire in FIRES:
                 with self.subTest(theme=palette.name, status=fire.status, flames=fire.flames):
@@ -97,12 +97,18 @@ class RenderTests(unittest.TestCase):
                     root = ET.fromstring(build.render(palette, fire))
                     glow = root.find(f".//{SVG}radialGradient")
                     self.assertEqual({stop.get("stop-color") for stop in glow}, {colour})
-                    core = root.find(f".//{SVG}path[@d='{build.FLAME_CORE}']")
-                    self.assertEqual(core.get("fill"), colour)
+                    fire_gradient = root.find(f".//{SVG}linearGradient[@id='fire']")
+                    self.assertEqual(fire_gradient[-1].get("stop-color"), colour)
+                    body = root.find(f".//{SVG}path[@d='{build.FLAME}']")
+                    self.assertEqual(body.get("fill"), "url(#fire)")
                     rule = root.find(f"{SVG}rect[@height='2']")
                     self.assertEqual(rule.get("fill"), colour)
-                    dot = root.find(f"{SVG}circle[@r='4']")
-                    self.assertEqual(dot.get("fill"), colour)
+                    dots = root.findall(f".//{SVG}circle[@r='3.5']")     # rim and astrolabe
+                    self.assertEqual([d.get("fill") for d in dots], [colour, colour])
+                    for radius in ("40", "56"):
+                        arcs = [c for c in root.iter(f"{SVG}circle")
+                                if c.get("r") == radius and c.get("stroke-dasharray")]
+                        self.assertEqual([c.get("stroke") for c in arcs], [colour])
             self.assertEqual(build.accent(palette, DOUSED), palette.doused)
             self.assertEqual(build.accent(palette, COLD), palette.cold)
 
@@ -112,13 +118,15 @@ class RenderTests(unittest.TestCase):
             for state, embers, smoke in ((fire, len(build.EMBERS), 2), (DOUSED, 0, 2), (COLD, 0, 0)):
                 with self.subTest(theme=palette.name, status=state.status):
                     root = ET.fromstring(build.render(palette, state))
-                    self.assertTrue(list(root.iter(f"{SVG}animate")))    # the dot always pulses
-                    self.assertEqual(len(root.findall(f".//{SVG}circle[@r='1.6']")), embers)
+                    self.assertEqual(len(root.findall(f".//{SVG}circle[@r='1.3']")), embers)
                     wisps = [p for p in root.iter(f"{SVG}path") if p.get("d") in build.SMOKE]
                     self.assertEqual(len(wisps), smoke)
-                    scales = [a for a in root.iter(f"{SVG}animateTransform")
-                              if a.get("type") == "scale"]
-                    self.assertEqual(len(scales), 1 if state.status == "burning" else 0)
+                    rim = [a for a in root.iter(f"{SVG}animateTransform")
+                           if a.get("dur") == "12s"]
+                    self.assertEqual(len(rim), 1)    # the rim dot always circles
+                    flicker = [a for a in root.iter(f"{SVG}animate")
+                               if a.get("attributeName") == "d"]
+                    self.assertEqual(len(flicker), 2 if state.status == "burning" else 0)
 
     def test_every_ingredient_has_a_legible_accent_in_both_themes(self):
         for palette in build.PALETTES:
@@ -138,7 +146,7 @@ class RenderTests(unittest.TestCase):
                 fill = shape.get("fill", "")
                 if fill == "none":
                     self.assertRegex(shape.get("stroke", ""), HEX)
-                elif fill not in ("url(#bg)", "url(#glow)"):    # the gradients
+                elif fill not in ("url(#bg)", "url(#glow)", "url(#fire)"):    # the gradients
                     self.assertRegex(fill, HEX)
 
     def test_no_styles_scripts_links_or_fitted_text(self):
