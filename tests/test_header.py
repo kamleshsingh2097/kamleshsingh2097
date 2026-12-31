@@ -45,17 +45,40 @@ class RenderTests(unittest.TestCase):
                     self.assertEqual(root.get("viewBox"), "0 0 880 128")
                     self.assertEqual(root.get("aria-label"), "Kamlesh Singh")
                     self.assertEqual(root.find(f"{SVG}title").text, "Kamlesh Singh")
-                    self.assertEqual([t.text for t in root.iter(f"{SVG}text")], ["Kamlesh Singh"])
-                    self.assertLess(len(svg.encode()), 8 * 1024)
+                    self.assertEqual([t.text for t in root.iter(f"{SVG}text")],
+                                     ["Kamlesh Singh", "BACKEND · AI · CLOUD"])
+                    self.assertLess(len(svg.encode()), 12 * 1024)
 
-    def test_flame_core_and_dot_take_the_accent(self):
+    def test_glow_dot_and_rule_take_the_accent(self):
         for palette in build.PALETTES:
             for fire in FIRES:
                 with self.subTest(theme=palette.name, status=fire.status, flames=fire.flames):
                     colour = build.accent(palette, fire)
-                    self.assertEqual(build.render(palette, fire).count(f'fill="{colour}"'), 2)
+                    root = ET.fromstring(build.render(palette, fire))
+                    glow = root.find(f".//{SVG}radialGradient")
+                    self.assertEqual({stop.get("stop-color") for stop in glow}, {colour})
+                    core = root.find(f".//{SVG}path[@d='{build.FLAME_CORE}']")
+                    self.assertEqual(core.get("fill"), colour)
+                    rule = root.find(f"{SVG}rect[@height='2']")
+                    self.assertEqual(rule.get("fill"), colour)
+                    dot = root.find(f"{SVG}circle[@r='4']")
+                    self.assertEqual(dot.get("fill"), colour)
             self.assertEqual(build.accent(palette, DOUSED), palette.doused)
             self.assertEqual(build.accent(palette, COLD), palette.cold)
+
+    def test_animation_follows_the_fire(self):
+        fire = BURNING["pinecone"]
+        for palette in build.PALETTES:
+            for state, embers, smoke in ((fire, len(build.EMBERS), 2), (DOUSED, 0, 2), (COLD, 0, 0)):
+                with self.subTest(theme=palette.name, status=state.status):
+                    root = ET.fromstring(build.render(palette, state))
+                    self.assertTrue(list(root.iter(f"{SVG}animate")))    # the dot always pulses
+                    self.assertEqual(len(root.findall(f".//{SVG}circle[@r='1.6']")), embers)
+                    wisps = [p for p in root.iter(f"{SVG}path") if p.get("d") in build.SMOKE]
+                    self.assertEqual(len(wisps), smoke)
+                    scales = [a for a in root.iter(f"{SVG}animateTransform")
+                              if a.get("type") == "scale"]
+                    self.assertEqual(len(scales), 1 if state.status == "burning" else 0)
 
     def test_every_ingredient_has_a_legible_accent_in_both_themes(self):
         for palette in build.PALETTES:
@@ -75,14 +98,14 @@ class RenderTests(unittest.TestCase):
                 fill = shape.get("fill", "")
                 if fill == "none":
                     self.assertRegex(shape.get("stroke", ""), HEX)
-                elif fill != "url(#bg)":          # the backdrop gradient
+                elif fill not in ("url(#bg)", "url(#glow)"):    # the gradients
                     self.assertRegex(fill, HEX)
 
-    def test_no_styles_scripts_links_animation_or_fitted_text(self):
+    def test_no_styles_scripts_links_or_fitted_text(self):
         for palette in build.PALETTES:
             svg = build.render(palette, COLD)
             for banned in ("<script", "<style", "var(", "href=", "<image", "<foreignObject",
-                           "<animate", "https://", "textLength", "lengthAdjust"):
+                           "https://", "textLength", "lengthAdjust"):
                 self.assertNotIn(banned, svg)
 
     def test_build_writes_both_files_under_the_given_root(self):
