@@ -19,6 +19,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from ..divider.build import build as build_divider
 from ..header.build import build as build_header
 from .ingredients import INGREDIENTS
 from .offer import DAILY_LIMIT, add_offering
@@ -144,6 +145,7 @@ def update(root: Path, issues: list[dict], now: datetime, owner: str | None, ren
     fire = fire_from(offerings, now)
     name = redraw(fire, path.parent, render)
     build_header(root, fire)
+    build_divider(root, fire)
     path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8", newline="\n")
     link_image(root / "README.md", name)
     link_status(root / "README.md", status_line(offerings, now))

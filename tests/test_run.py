@@ -9,6 +9,7 @@ from pathlib import Path
 
 from generators.brazier import run
 from generators.brazier.rules import parse_state
+from generators.divider import build as divider
 from generators.header import build as header
 
 NOW = datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc)
@@ -92,6 +93,13 @@ class UpdateTests(unittest.TestCase):
                 self.assertEqual(banner.read_text(encoding="utf-8"),
                                  header.render(palette, self.render.fires[-1]))
         self.assertEqual(self.render.fires[-1].status, "doused")
+
+    def test_update_draws_the_dividers_under_the_given_root(self):
+        self.update(issue(1))
+        for palette in divider.PALETTES:
+            path = self.assets / "divider" / f"divider-{palette.name}.svg"
+            self.assertEqual(path.read_text(encoding="utf-8"),
+                             divider.render(palette, self.render.fires[-1]))
 
     def test_update_writes_the_status_line(self):
         readme = self.root / "README.md"
