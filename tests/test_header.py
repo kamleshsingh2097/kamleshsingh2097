@@ -1,0 +1,124 @@
+"""Tests for the name banner: the SVGs, the committed copies and the README wiring."""
+
+import contextlib
+import io
+import re
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from generators.brazier.ingredients import INGREDIENTS
+from generators.brazier.rules import Fire
+from generators.header import build
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets" / "header"
+SVG = "{http://www.w3.org/2000/svg}"
+HEX = re.compile(r"#[0-9A-F]{6}")
+DARK_RUNES = (None,) * 6
+COLD = Fire("cold", 0.0, (), DARK_RUNES)
+DOUSED = Fire("doused", 0.0, (), DARK_RUNES)
+BURNING = {key: Fire("burning", 1.0, (key,), DARK_RUNES)
+           for key in INGREDIENTS if key != "spring-water"}
+FIRES = (*BURNING.values(), DOUSED, COLD)
+
+
+def contrast(a: str, b: str) -> float:
+    """WCAG contrast ratio of two hex colours."""
+    def luminance(colour: str) -> float:
+        channels = (int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+        r, g, b_ = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b_
+
+    low, high = sorted((luminance(a), luminance(b)))
+    return (high + 0.05) / (low + 0.05)
+
+
+class RenderTests(unittest.TestCase):
+    def test_every_state_and_theme_is_a_small_valid_svg_with_the_name(self):
+        for palette in build.PALETTES:
+            for fire in FIRES:
+                with self.subTest(theme=palette.name, status=fire.status, flames=fire.flames):
+                    svg = build.render(palette, fire)
+                    root = ET.fromstring(svg)
+                    self.assertEqual(root.get("viewBox"), "0 0 880 128")
+                    self.assertEqual(root.get("aria-label"), "Kamlesh Singh")
+                    self.assertEqual(root.find(f"{SVG}title").text, "Kamlesh Singh")
+                    self.assertEqual([t.text for t in root.iter(f"{SVG}text")], ["Kamlesh Singh"])
+                    self.assertLess(len(svg.encode()), 8 * 1024)
+
+    def test_flame_core_and_dot_take_the_accent(self):
+        for palette in build.PALETTES:
+            for fire in FIRES:
+                with self.subTest(theme=palette.name, status=fire.status, flames=fire.flames):
+                    colour = build.accent(palette, fire)
+                    self.assertEqual(build.render(palette, fire).count(f'fill="{colour}"'), 2)
+            self.assertEqual(build.accent(palette, DOUSED), palette.doused)
+            self.assertEqual(build.accent(palette, COLD), palette.cold)
+
+    def test_every_ingredient_has_a_legible_accent_in_both_themes(self):
+        for palette in build.PALETTES:
+            accents = build.ACCENTS[palette.name]
+            self.assertEqual(set(accents), set(INGREDIENTS))
+            for colour in (*accents.values(), palette.doused, palette.cold):
+                for backdrop in (palette.top, palette.bottom):
+                    with self.subTest(theme=palette.name, colour=colour, backdrop=backdrop):
+                        self.assertGreaterEqual(contrast(colour, backdrop), 3)
+
+    def test_shapes_carry_their_own_hex_colours(self):
+        for palette in build.PALETTES:
+            root = ET.fromstring(build.render(palette, COLD))
+            shapes = [e for e in root.iter() if e.tag in (f"{SVG}path", f"{SVG}circle", f"{SVG}rect")]
+            self.assertTrue(shapes)
+            for shape in shapes:
+                fill = shape.get("fill", "")
+                if fill == "none":
+                    self.assertRegex(shape.get("stroke", ""), HEX)
+                elif fill != "url(#bg)":          # the backdrop gradient
+                    self.assertRegex(fill, HEX)
+
+    def test_no_styles_scripts_links_animation_or_fitted_text(self):
+        for palette in build.PALETTES:
+            svg = build.render(palette, COLD)
+            for banned in ("<script", "<style", "var(", "href=", "<image", "<foreignObject",
+                           "<animate", "https://", "textLength", "lengthAdjust"):
+                self.assertNotIn(banned, svg)
+
+    def test_build_writes_both_files_under_the_given_root(self):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = build.build(Path(folder), DOUSED)
+            out = Path(folder) / "assets" / "header"
+            self.assertEqual(paths, [out / "header-dark.svg", out / "header-light.svg"])
+            for path, palette in zip(paths, build.PALETTES):
+                self.assertEqual(path.read_text(encoding="utf-8"), build.render(palette, DOUSED))
+
+    def test_command_without_a_state_file_draws_a_cold_hearth(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with contextlib.redirect_stdout(io.StringIO()):
+                build.main(["--root", folder])
+            path = Path(folder) / "assets" / "header" / "header-dark.svg"
+            self.assertEqual(path.read_text(encoding="utf-8"), build.render(build.DARK, COLD))
+
+
+class CommittedTests(unittest.TestCase):
+    def test_committed_banners_match_the_generator_for_some_hearth_state(self):
+        # the fire changes over time, so any state's picture is valid
+        for palette in build.PALETTES:
+            path = ASSETS / f"header-{palette.name}.svg"
+            self.assertIn(path.read_text(encoding="utf-8"),
+                          {build.render(palette, fire) for fire in FIRES})
+
+    def test_readme_switches_banner_with_the_theme(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        heading = re.search(r'<h1 align="center">(.*?)</h1>', readme, re.DOTALL)
+        self.assertIsNotNone(heading)
+        for theme in ("dark", "light"):
+            self.assertIn(f'<source media="(prefers-color-scheme: {theme})" '
+                          f'srcset="assets/header/header-{theme}.svg">', heading[1])
+        self.assertIn('<img alt="Kamlesh Singh" src="assets/header/header-light.svg" width="100%">',
+                      heading[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

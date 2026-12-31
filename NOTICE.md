@@ -27,6 +27,11 @@ am welcome to use it and that a reference is always nice, and she pointed out th
 a well-known mathematical technique. This file is that reference. If she ever prefers different
 wording, I will change it.
 
+## Name banner
+
+The look of the name banner takes visual inspiration from the header in Marie-Lynne Block's
+profile. `generators/header` draws my own hearth-themed version of it.
+
 ## Technique
 
 The branching grammar follows Alex Bespoyasov's article

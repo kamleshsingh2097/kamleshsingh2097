@@ -1,4 +1,10 @@
-<h1 align="center">Kamlesh Singh</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/header/header-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/header/header-light.svg">
+    <img alt="Kamlesh Singh" src="assets/header/header-light.svg" width="100%">
+  </picture>
+</h1>
 
 <p align="center">
   Software Engineering Intern &nbsp;·&nbsp; FastAPI &amp; Python &nbsp;·&nbsp; RAG &amp; ML &nbsp;·&nbsp; DevOps &amp; Cloud
@@ -154,6 +160,7 @@ Wrote custom HTML and JavaScript for existing websites, built user interfaces wi
 
 | Part | How it works |
 |------|--------------|
+| Name banner | `generators/header`: one SVG each for light and dark, drawn in code. The hearth workflow redraws them so the flame on the dial matches the fire. |
 | Commit garden | `generators/garden`: adapted from Marie-Lynne Block's open generator (see [NOTICE.md](NOTICE.md)). My part is the history fetch (public commits plus private counts) and the private-work fireflies. A nightly workflow refreshes the counts and redraws the tree, committing only when something changed. |
 | Toolbox | `generators/toolbox`: one SVG drawn from `toolbox.yaml`, rebuilt by a workflow whenever the file changes. No logo or badge services. |
 | Hearth | `generators/brazier`: a visitor's issue starts a workflow that updates the fire, renders an animated WebP from AI-generated base art (see [NOTICE.md](NOTICE.md)), then closes and locks the issue. |

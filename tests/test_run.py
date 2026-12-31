@@ -9,6 +9,7 @@ from pathlib import Path
 
 from generators.brazier import run
 from generators.brazier.rules import parse_state
+from generators.header import build as header
 
 NOW = datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc)
 
@@ -82,6 +83,15 @@ class UpdateTests(unittest.TestCase):
         self.update(now=datetime(2027, 1, 3, tzinfo=timezone.utc))
         self.assertEqual(self.offerings(), [])
         self.assertEqual(self.render.fires[-1].status, "cold")
+
+    def test_update_draws_the_banner_in_the_flame_colour(self):
+        for number, title in ((1, "hearth|moonpetal"), (2, "hearth|spring-water")):
+            self.update(issue(number, title=title, at=f"2026-12-30T11:0{number}:00Z"))
+            for palette in header.PALETTES:
+                banner = self.assets / "header" / f"header-{palette.name}.svg"
+                self.assertEqual(banner.read_text(encoding="utf-8"),
+                                 header.render(palette, self.render.fires[-1]))
+        self.assertEqual(self.render.fires[-1].status, "doused")
 
     def test_update_writes_the_status_line(self):
         readme = self.root / "README.md"
