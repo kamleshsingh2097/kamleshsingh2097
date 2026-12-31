@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from generators.brazier import run
+from generators.brazier.rules import parse_state
 
 NOW = datetime(2026, 12, 30, 12, 0, tzinfo=timezone.utc)
 
@@ -82,6 +83,52 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(self.offerings(), [])
         self.assertEqual(self.render.fires[-1].status, "cold")
 
+    def test_update_writes_the_status_line(self):
+        readme = self.root / "README.md"
+        readme.write_text(f"{run.STATUS_START}old{run.STATUS_END}\n", encoding="utf-8")
+        self.update(issue(1))
+        text = readme.read_text(encoding="utf-8")
+        self.assertIn("Latest: Moonpetal", text)
+        self.assertNotIn("old", text)
+
+
+class StatusLineTests(unittest.TestCase):
+    def line(self, *entries):
+        """Each entry is (ingredient, timestamp); issue numbers follow the order given."""
+        offerings = [{"ingredient": name, "by": "octocat", "at": at, "issue": n}
+                     for n, (name, at) in enumerate(entries, 1)]
+        return run.status_line(parse_state({"version": 1, "offerings": offerings}), NOW)
+
+    def test_burning_line(self):
+        self.assertEqual(
+            self.line(("copper-dust", "2026-12-30T11:00:00Z")),
+            "<sub>🔥 Burning emerald &nbsp;·&nbsp; Latest: Copper Dust "
+            "&nbsp;·&nbsp; 1 offering in the hearth</sub>")
+
+    def test_latest_goes_by_time_then_issue(self):
+        line = self.line(("dragon-scale", "2026-12-30T11:00:00Z"),
+                         ("pinecone", "2026-12-30T10:00:00Z"))
+        self.assertIn("Latest: Dragon Scale", line)
+        self.assertIn("2 offerings", line)
+        tied = self.line(("pinecone", "2026-12-30T11:00:00Z"),
+                         ("elderwood", "2026-12-30T11:00:00Z"))
+        self.assertIn("Latest: Elderwood", tied)
+
+    def test_doused_line(self):
+        line = self.line(("pinecone", "2026-12-30T10:00:00Z"),
+                         ("spring-water", "2026-12-30T11:00:00Z"))
+        self.assertIn("Doused", line)
+        self.assertIn("Latest: Spring Water", line)
+        self.assertNotIn("Burning", line)
+
+    def test_expired_offerings_leave_a_cold_line(self):
+        cold = "<sub>🌑 Cold &nbsp;·&nbsp; Waiting for an offering</sub>"
+        self.assertEqual(self.line(), cold)
+        self.assertEqual(self.line(("pinecone", "2026-12-27T12:00:00Z")), cold)
+
+    def test_no_visitor_name(self):
+        self.assertNotIn("octocat", self.line(("pinecone", "2026-12-30T11:00:00Z")))
+
 
 class ReadmeTests(unittest.TestCase):
     def setUp(self):
@@ -95,6 +142,22 @@ class ReadmeTests(unittest.TestCase):
             self.readme.write_bytes(text.encode())
             self.assertFalse(run.link_image(self.readme, "hearth-abc.webp"))
             self.assertEqual(self.readme.read_bytes(), text.encode())
+
+    def test_status_needs_the_readme_and_both_markers_in_order(self):
+        self.assertFalse(run.link_status(self.readme, "new"))
+        for text in ("# Hi\n", f"{run.STATUS_START}\n", f"{run.STATUS_END}\n",
+                     f"{run.STATUS_END}\n{run.STATUS_START}\n"):
+            self.readme.write_bytes(text.encode())
+            self.assertFalse(run.link_status(self.readme, "new"))
+            self.assertEqual(self.readme.read_bytes(), text.encode())
+
+    def test_status_replaces_only_its_own_block(self):
+        image = f"{run.START}image{run.END}"
+        before = f"{image}\r\n{run.STATUS_START}old{run.STATUS_END}\r\nbottom\r\n"
+        self.readme.write_bytes(before.encode())
+        self.assertTrue(run.link_status(self.readme, "new"))
+        self.assertEqual(self.readme.read_bytes(), before.replace("old", "new").encode())
+        self.assertFalse(run.link_status(self.readme, "new"))
 
     def test_only_the_marked_part_changes(self):
         self.readme.write_bytes(f"top\r\n{run.START}old{run.END}\r\nbottom\r\n".encode())

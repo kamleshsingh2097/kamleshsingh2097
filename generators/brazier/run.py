@@ -16,16 +16,17 @@ import os
 import re
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .ingredients import INGREDIENTS
 from .offer import DAILY_LIMIT, add_offering
-from .rules import VERSION, Fire, fire_from, parse_state
+from .rules import LIFETIME, VERSION, Fire, Offering, fire_from, parse_state
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]                  # the profile repository
 START, END = "<!-- hearth-image:start -->", "<!-- hearth-image:end -->"
+STATUS_START, STATUS_END = "<!-- hearth-status:start -->", "<!-- hearth-status:end -->"
 # a change to any of these changes the picture, so it gets a new file name
 LOOK_FILES = ("render.py", "ingredients.py", "base1200.png")
 
@@ -106,15 +107,43 @@ def link_image(readme: Path, name: str) -> bool:
     return True
 
 
+def status_line(offerings: list[Offering], now: datetime) -> str:
+    """One line on the fire at `now`. Names no visitor."""
+    live = [o for o in offerings if timedelta(0) <= now - o.at < LIFETIME]
+    if not live:
+        return "<sub>🌑 Cold &nbsp;·&nbsp; Waiting for an offering</sub>"
+    fire = fire_from(live, now)
+    state = (f"🔥 Burning {INGREDIENTS[fire.flames[0]].word}" if fire.status == "burning"
+             else "♨️ Doused")
+    latest = INGREDIENTS[max(live, key=lambda o: (o.at, o.issue)).ingredient].label.title()
+    count = f"{len(live)} offering{'' if len(live) == 1 else 's'} in the hearth"
+    return f"<sub>{state} &nbsp;·&nbsp; Latest: {latest} &nbsp;·&nbsp; {count}</sub>"
+
+
+def link_status(readme: Path, line: str) -> bool:
+    """Put `line` between the status markers. Does nothing without the README or both markers."""
+    if not readme.exists():
+        return False
+    text = readme.read_bytes().decode("utf-8")
+    block = re.compile(f"({re.escape(STATUS_START)}).*?({re.escape(STATUS_END)})", re.DOTALL)
+    new, count = block.subn(lambda m: m[1] + line + m[2], text, count=1)
+    if not count or new == text:
+        return False
+    readme.write_bytes(new.encode("utf-8"))    # bytes, so line endings are left as they are
+    return True
+
+
 def update(root: Path, issues: list[dict], now: datetime, owner: str | None, render) -> list[dict]:
     """Apply the issues, save the state, redraw and relink. Returns what to reply."""
     path = root / "assets" / "hearth-state.json"
     state = (json.loads(path.read_text(encoding="utf-8")) if path.exists()
              else {"version": VERSION, "offerings": []})
     state, results = apply_issues(state, issues, now, owner)
-    name = redraw(fire_from(parse_state(state), now), path.parent, render)
+    offerings = parse_state(state)
+    name = redraw(fire_from(offerings, now), path.parent, render)
     path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8", newline="\n")
     link_image(root / "README.md", name)
+    link_status(root / "README.md", status_line(offerings, now))
     return results
 
 

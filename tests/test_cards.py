@@ -15,7 +15,7 @@ MAX_BYTES = 160 * 1024
 LINKED_CARD = re.compile(
     r'<a href="https://github\.com/kamleshsingh2097/kamleshsingh2097/issues/new'
     r'\?title=hearth%7C([\w-]+)&[^"]*">'
-    r'<img src="assets/cards/([\w-]+)\.webp" width="100%" alt="([^"]+)"></a>'
+    r'<img src="assets/cards/([\w-]+)\.webp" width="23%" alt="([^"]+)"></a>'
 )
 
 

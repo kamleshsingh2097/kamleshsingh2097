@@ -40,6 +40,10 @@ This fire is tended by visitors. Pick an ingredient, submit the issue that opens
 </p>
 
 
+<p align="center">
+  <!-- hearth-status:start --><sub>🔥 Burning bright &nbsp;·&nbsp; Latest: Pinecone &nbsp;·&nbsp; 3 offerings in the hearth</sub><!-- hearth-status:end -->
+</p>
+
 <details>
 <summary>How the fire works</summary>
 
