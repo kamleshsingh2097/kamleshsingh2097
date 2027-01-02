@@ -29,7 +29,7 @@ I like work where I can measure the result: a cost I cut, a request that no long
 ## The Night Watch
 
 <p align="center">
-  <!-- hearth-image:start --><img src="assets/hearth-91a92c21c4.webp" width="100%" alt="The hearth: a painted clearing whose fire visitors feed"><!-- hearth-image:end -->
+  <!-- hearth-image:start --><img src="assets/hearth-b548c82cae.webp" width="100%" alt="The hearth: a painted clearing whose fire visitors feed"><!-- hearth-image:end -->
 </p>
 
 <p align="center">
@@ -52,7 +52,7 @@ This fire is tended by visitors. Pick an ingredient, submit the issue that opens
 
 
 <p align="center">
-  <!-- hearth-status:start --><sub>🔥 Burning emerald &nbsp;·&nbsp; Latest: Copper Dust &nbsp;·&nbsp; 5 offerings in the hearth</sub><!-- hearth-status:end -->
+  <!-- hearth-status:start --><sub>♨️ Doused &nbsp;·&nbsp; Latest: Spring Water &nbsp;·&nbsp; 6 offerings in the hearth</sub><!-- hearth-status:end -->
 </p>
 
 <details>
