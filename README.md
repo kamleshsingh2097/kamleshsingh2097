@@ -26,7 +26,7 @@ I like work where I can measure the result: a cost I cut, a request that no long
   </picture>
 </p>
 
-## 🔥 The hearth
+## The Hearth
 
 <p align="center">
   <!-- hearth-image:start --><img src="assets/hearth-91a92c21c4.webp" width="100%" alt="The hearth: a painted clearing whose fire visitors feed"><!-- hearth-image:end -->
@@ -60,14 +60,18 @@ The two most-added ingredients set the main flame colours and a third adds flick
 
 </details>
 
-## 🌳 Commit garden
+## Commit Garden
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/garden/garden-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/garden/garden-light.svg">
-    <img alt="A tree grown from my contribution history: one limb per active season-year, seasonal foliage for public commits and cyan fireflies for private contributions." src="assets/garden/garden-light.svg" width="100%">
+    <img alt="A tree grown from my contribution history: one limb per active season-year, seasonal foliage for public commits and mint stars for private contributions." src="assets/garden/garden-light.svg" width="100%">
   </picture>
+</p>
+
+<p align="center">
+  <sub><i>Each active season-year grows a limb; mint stars count the private work.</i></sub>
 </p>
 
 <details>
@@ -75,13 +79,13 @@ The two most-added ingredients set the main flame colours and a third adds flick
 
 <br>
 
-Each limb is a year I was active, oldest at the roots. Leaves change with the seasons and grow with my public commits. The cyan fireflies are private contributions, shown as counts only, with no repository names. A knot on the trunk marks a quiet year. It redraws itself every night.
+Each limb is a year I was active, oldest at the roots. Leaves change with the seasons and grow with my public commits. The mint stars are private contributions, shown as counts only, with no repository names. A knot on the trunk marks a quiet year. It redraws itself every night.
 
-The tree is built on top of [Marie-Lynne Block's open commit-tree generator](https://github.com/MarieLynneBlock/MarieLynneBlock), which her README invites people to fork. The drawing code (limbs, trunk, twig fans, foliage) is hers, adapted by me. What I added: a history fetcher that also reads my private contribution counts, the cyan fireflies for private work, the nightly workflow and the tests. Details are in [NOTICE.md](NOTICE.md). The branching grammar follows [Alex Bespoyasov's article on generating trees](https://bespoyasov.me/blog/generating-trees-on-canvas-using-typescript-and-oop/).
+The tree is built on top of [Marie-Lynne Block's open commit-tree generator](https://github.com/MarieLynneBlock/MarieLynneBlock), which her README invites people to fork. The drawing code (limbs, trunk, twig fans, foliage) is hers, adapted by me. What I added: a history fetcher that also reads my private contribution counts, the mint stars for private work, the nightly workflow and the tests. Details are in [NOTICE.md](NOTICE.md). The branching grammar follows [Alex Bespoyasov's article on generating trees](https://bespoyasov.me/blog/generating-trees-on-canvas-using-typescript-and-oop/).
 
 </details>
 
-## 🧰 Toolbox
+## Instruments · Toolbox
 
 <p align="center">
   <picture>
@@ -99,9 +103,13 @@ The tree is built on top of [Marie-Lynne Block's open commit-tree generator](htt
   </picture>
 </p>
 
-## 🚀 Projects
+## Relics · Projects
 
 <p align="center"><a href="https://github.com/kamleshsingh2097/rag-vector-search"><img src="assets/relics/rag.webp" width="20%" alt="Agentic RAG: FastAPI, FAISS, Ripgrep"></a><a href="https://github.com/milles1234/RustDetector"><img src="assets/relics/rust.webp" width="20%" alt="RustDetector: YOLO, ONNX, FastAPI"></a><a href="https://github.com/kamleshsingh2097/The-Exceptions2"><img src="assets/relics/tickets.webp" width="20%" alt="Event Ticketing: FastAPI, PostgreSQL"></a><a href="https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/01-jenkins-ecr-alb-aws.md"><img src="assets/relics/cicd.webp" width="20%" alt="AWS CI/CD: Jenkins, Docker, ECR"></a><a href="https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/02-kubeadm-cluster-liferay-postgres-nginx.md"><img src="assets/relics/k8s.webp" width="20%" alt="K8s and Grafana: kubeadm, EKS, Loki"></a></p>
+
+<p align="center">
+  <sub><i>Five tiles, six builds — each relic opens the repository or field guide behind it.</i></sub>
+</p>
 
 ### AI and backend
 
@@ -175,13 +183,13 @@ I built the network by hand (VPC, public and private subnets, internet gateway a
 
 </details>
 
-## 💼 Experience
+## Experience
 
 **Trainee**, GRAStech &nbsp;·&nbsp; June 2025 to July 2025, Noida, Uttar Pradesh  
 I built web interfaces with HTML, CSS and JavaScript frameworks, optimised existing code and integrated third-party APIs.
 
 <details>
-<summary>🎓 Education</summary>
+<summary>Education</summary>
 
 <br>
 
@@ -194,7 +202,7 @@ I built web interfaces with HTML, CSS and JavaScript frameworks, optimised exist
 </details>
 
 <details>
-<summary>🏅 Awards and honours</summary>
+<summary>Awards and honours</summary>
 
 <br>
 
@@ -205,14 +213,14 @@ I built web interfaces with HTML, CSS and JavaScript frameworks, optimised exist
 </details>
 
 <details>
-<summary>⚙️ How this page is built</summary>
+<summary>How this page is built</summary>
 
 <br>
 
 | Part | How it works |
 |------|--------------|
 | Name banner | `generators/header`: one SVG each for light and dark, drawn in code. The hearth workflow redraws them so the flame on the dial matches the fire. |
-| Commit garden | `generators/garden`: adapted from Marie-Lynne Block's open generator (see [NOTICE.md](NOTICE.md)). My part is the history fetch (public commits plus private counts) and the private-work fireflies. A nightly workflow refreshes the counts and redraws the tree, committing only when something changed. |
+| Commit garden | `generators/garden`: adapted from Marie-Lynne Block's open generator (see [NOTICE.md](NOTICE.md)). My part is the history fetch (public commits plus private counts) and the private-work mint stars. A nightly workflow refreshes the counts and redraws the tree, committing only when something changed. |
 | Toolbox | `generators/toolbox`: one SVG drawn from `toolbox.yaml`, rebuilt by a workflow whenever the file changes. No logo or badge services. |
 | Dividers | `generators/divider`: clockwork dividers drawn in code, one each for light and dark. The hearth workflow redraws them in the colour of the fire. |
 | Hearth | `generators/brazier`: a visitor's issue starts a workflow that updates the fire, renders an animated WebP from AI-generated base art (see [NOTICE.md](NOTICE.md)), then closes and locks the issue. |
@@ -233,9 +241,9 @@ I built web interfaces with HTML, CSS and JavaScript frameworks, optimised exist
 </p>
 
 <p align="center">
-  <i>"Building reliable applications with automation, performance, and clarity."</i>
+  <i>"Built to be measured, automated to stay honest."</i>
 </p>
 
 <p align="center">
-  <sub><a href="#-the-hearth">Tend the fire before you go ↑</a></sub>
+  <sub><a href="#the-hearth">Tend the fire before you go ↑</a></sub>
 </p>
