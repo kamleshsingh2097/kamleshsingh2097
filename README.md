@@ -52,7 +52,7 @@ This fire is tended by visitors. Pick an ingredient, submit the issue that opens
 
 
 <p align="center">
-  <!-- hearth-status:start --><sub>♨️ Doused &nbsp;·&nbsp; Latest: Spring Water &nbsp;·&nbsp; 6 offerings in the hearth</sub><!-- hearth-status:end -->
+  <!-- hearth-status:start --><sub>♨️ Doused &nbsp;·&nbsp; Latest: Spring Water</sub><!-- hearth-status:end -->
 </p>
 
 <details>
