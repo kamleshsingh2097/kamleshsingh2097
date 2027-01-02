@@ -178,7 +178,7 @@ I built the network by hand (VPC, public and private subnets, internet gateway a
 ## 💼 Experience
 
 **Trainee**, GRAStech &nbsp;·&nbsp; June 2025 to July 2025, Noida, Uttar Pradesh  
-Wrote custom HTML and JavaScript for existing websites, built user interfaces with HTML5, CSS3 and JavaScript frameworks, optimised existing code, and integrated third-party APIs into web applications.
+I built web interfaces with HTML, CSS and JavaScript frameworks, optimised existing code and integrated third-party APIs.
 
 <details>
 <summary>🎓 Education</summary>
