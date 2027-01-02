@@ -2,18 +2,6 @@
   "version": 1,
   "offerings": [
     {
-      "ingredient": "moonpetal",
-      "by": "kamleshsingh2097",
-      "at": "2026-12-30T12:31:17Z",
-      "issue": 1
-    },
-    {
-      "ingredient": "dragon-scale",
-      "by": "kamleshsingh2097",
-      "at": "2026-12-30T12:39:52Z",
-      "issue": 2
-    },
-    {
       "ingredient": "pinecone",
       "by": "kamleshsingh2097",
       "at": "2026-12-31T05:04:57Z",
@@ -36,6 +24,12 @@
       "by": "kamleshsingh2097",
       "at": "2026-12-31T09:59:35Z",
       "issue": 6
+    },
+    {
+      "ingredient": "copper-dust",
+      "by": "kamleshsingh2097",
+      "at": "2027-01-02T16:29:06Z",
+      "issue": 7
     }
   ]
 }
