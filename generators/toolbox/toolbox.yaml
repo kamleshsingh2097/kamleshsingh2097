@@ -3,8 +3,8 @@
 # Rules: every group needs a name and at least one item; items are plain text.
 # Only list what you can talk about in an interview.
 
-title: Toolbox
-subtitle: Generated from toolbox.yaml, not a pile of badge requests.
+title: Instruments
+subtitle: Kept in working order
 
 groups:
   - name: Languages

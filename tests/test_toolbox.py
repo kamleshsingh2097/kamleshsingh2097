@@ -30,11 +30,77 @@ class ToolboxTests(unittest.TestCase):
             for item in group["items"]:
                 self.assertIn(f">{toolbox.esc(item)}<", svg)
 
-    def test_chips_never_leave_the_panel(self):
-        svg = toolbox.render(self.config, DARK)
-        for match in re.finditer(r'<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="26"', svg):
-            right = float(match.group(1)) + float(match.group(2))
-            self.assertLessEqual(right, toolbox.W - toolbox.MARGIN + 0.1)
+    def test_tools_fit_within_right_bound_and_match_item_count(self):
+        total_items = sum(len(g["items"]) for g in self.config["groups"])
+        for theme in (DARK, LIGHT):
+            root = ET.fromstring(toolbox.render(self.config, theme))
+            fitted = [el for el in root.iter() if el.tag.endswith("text") and el.get("textLength")]
+            self.assertEqual(len(fitted), total_items)
+            for el in fitted:
+                self.assertEqual(el.get("lengthAdjust"), "spacing")
+                right = float(el.get("x")) + float(el.get("textLength"))
+                self.assertLessEqual(right, toolbox.RIGHT + 0.1)
+
+    def test_every_text_has_fill_and_font_family_and_light_avoids_low_contrast_line(self):
+        for theme in (DARK, LIGHT):
+            root = ET.fromstring(toolbox.render(self.config, theme))
+            texts = [el for el in root.iter() if el.tag.endswith("text")]
+            self.assertTrue(texts)
+            for el in texts:
+                self.assertTrue(el.get("fill"))
+                self.assertTrue(el.get("font-family"))
+                if theme is LIGHT:
+                    self.assertNotEqual(el.get("fill").upper(), "#857A69")
+
+    def test_plate_brackets_header_and_safety(self):
+        for theme in (DARK, LIGHT):
+            svg = toolbox.render(self.config, theme)
+            root = ET.fromstring(svg)
+            height = int(root.get("height"))
+            self.assertEqual(height, 488)
+            rect = next(el for el in root.iter() if el.tag.endswith("rect"))
+            self.assertEqual(rect.get("x"), "10.5")
+            self.assertEqual(rect.get("y"), "0.5")
+            self.assertEqual(rect.get("width"), "879")
+            self.assertEqual(rect.get("height"), str(height - 1))
+            self.assertEqual(rect.get("rx"), "14")
+
+            expected_brackets = (
+                f"M24 34V15h19 M857 15h19v19 M24 {height - 26}v19h19 M857 {height - 7}h19v-19"
+            )
+            self.assertIn(f'd="{expected_brackets}"', svg)
+            self.assertNotIn("badge requests", svg.lower())
+            self.assertIn(f">{toolbox.esc(self.config['title'])}<", svg)
+            self.assertIn(f">{toolbox.esc(self.config['subtitle'])}<", svg)
+
+            body = svg.replace('xmlns="http://www.w3.org/2000/svg"', "")
+            for banned in ("<script", "<foreignObject", "@font-face", "http://", "https://", "href="):
+                self.assertNotIn(banned, body)
+            urls = re.findall(r"url\(([^)]+)\)", svg)
+            self.assertTrue(all(u == "#bg" for u in urls), urls)
+
+
+    def test_long_group_wraps_and_grows_height_by_line(self):
+        base_cfg = {"groups": [{"name": "Short", "items": ["Alpha", "Beta"]}]}
+        long_cfg = {"groups": [{"name": "Short", "items": [f"ToolName{i:02d}" for i in range(10)]}]}
+        base_root = ET.fromstring(toolbox.render(toolbox.validate(base_cfg), DARK))
+        long_root = ET.fromstring(toolbox.render(toolbox.validate(long_cfg), DARK))
+
+        base_h = int(base_root.get("height"))
+        long_h = int(long_root.get("height"))
+        self.assertEqual(long_h, base_h + toolbox.LINE)
+
+        fitted = [el for el in long_root.iter() if el.tag.endswith("text") and el.get("textLength")]
+        ys = sorted({float(el.get("y")) for el in fitted})
+        self.assertEqual(len(ys), 2)
+        second_line_xs = [float(el.get("x")) for el in fitted if float(el.get("y")) == ys[1]]
+        self.assertEqual(min(second_line_xs), float(toolbox.TOOL_X))
+
+    def test_roman_numerals_support_more_than_eight_groups(self):
+        cfg = {"groups": [{"name": f"Group {i}", "items": ["Item"]} for i in range(1, 14)]}
+        svg = toolbox.render(toolbox.validate(cfg), DARK)
+        self.assertIn(">IX<", svg)
+        self.assertIn(">XIII<", svg)
 
     def test_text_is_escaped(self):
         config = {"groups": [{"name": "A & B", "items": ["C<>", 'say "hi"']}]}
@@ -43,15 +109,17 @@ class ToolboxTests(unittest.TestCase):
         self.assertIn("A &amp; B", svg)
 
     def test_rejects_bad_config(self):
-        good = {"groups": [{"name": "X", "items": ["a"]}]}
+        good = {"groups": [{"name": "A" * 18, "items": ["a"]}]}
         toolbox.validate(good)
         for bad in (
             {},
             {"groups": []},
             {"groups": [{"name": "", "items": ["a"]}]},
+            {"groups": [{"name": "A" * 19, "items": ["a"]}]},
             {"groups": [{"name": "X", "items": []}]},
             {"groups": [{"name": "X", "items": ["a", "a"]}]},
             {"groups": [{"name": "X", "items": [1]}]},
+            {"groups": [{"name": "X", "items": ["x" * 83]}]},
         ):
             with self.assertRaises(ValueError):
                 toolbox.validate(copy.deepcopy(bad))

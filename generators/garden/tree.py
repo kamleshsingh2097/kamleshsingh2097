@@ -2,14 +2,14 @@
 
 Adapted from Marie-Lynne Block's profile generator
 (https://github.com/MarieLynneBlock/MarieLynneBlock, generators/garden/tree.py), whose README
-invites forking it. See NOTICE.md. What is hers: the limb, trunk, twig-fan and foliage drawing,
-the hills and aurora line, the palettes. What was changed here:
+invites forking it. See NOTICE.md. What is hers: the limb, trunk, twig-fan and foliage drawing.
+What was changed here:
 
   * history uses this repo's format ({"public": n, "private": n} per season)
-  * private contributions are drawn as glowing cyan fireflies around the season's twigs;
+  * private contributions are drawn as twinkling mint four-point stars around the season's twigs;
     seasons with only private activity grow bare twigs, and a limb's size counts private work
     at a quarter of its weight so a pile of tiny private commits barely changes the shape
-  * titles, captions and the footer are reworded and show the public/private totals
+  * framed in a Meridian Astrolabe plate matching the profile's header and dividers
 """
 
 from __future__ import annotations
@@ -18,21 +18,121 @@ import math
 import random
 from datetime import date
 
-from ..theme import AURORA, NORD8, Theme, esc, svg_open, text
+from ..theme import Theme, esc
 from . import lsystem
 from .history import SEASONS as HISTORY_SEASONS
 from .history import summary as history_summary
 
 PRIVATE_WEIGHT = 0.25    # how much private activity counts towards a limb's size
+DY = 44
+SERIF = "Georgia, 'Times New Roman', serif"
 
 Point = tuple[float, float]
 Palette = tuple[list[str], list[str]]
 
-BARK = {
-    "dark": ("#566079", "#8C9BB5", "#6F7B96"),
-    "light": ("#4C566A", "#71829D", "#5E718E"),
+TOKENS = {
+    "dark": {
+        "plate_a": "#121622",
+        "plate_b": "#182334",
+        "border": "#2A3448",
+        "line": "#8C9AB5",
+        "metal": "#A9B0C2",
+        "mint": "#4FE3A8",
+        "title": "#F1E9DA",
+        "sub": "#A9B4C8",
+        "bark0": "#66718C",
+        "bark1": "#A9B0C2",
+        "wood": "#8C9AB5",
+    },
+    "light": {
+        "plate_a": "#F6F3EE",
+        "plate_b": "#ECE5DA",
+        "border": "#D5CCBD",
+        "line": "#857A69",
+        "metal": "#3B3644",
+        "mint": "#127A54",
+        "title": "#26262F",
+        "sub": "#5F584D",
+        "bark0": "#3B3644",
+        "bark1": "#857A69",
+        "wood": "#5F584D",
+    },
 }
+
+LEAVES = {
+    "dark": {
+        "winter": ["#A9B4C8", "#8C9AB5", "#C8D0DE"],
+        "spring": ["#D9A7B8", "#C48FA6", "#E8C3CF"],
+        "summer": ["#9FC48A", "#85AD77", "#BAD6A6"],
+        "autumn": ["#E0A468", "#C9844F", "#EBC083"],
+    },
+    "light": {
+        "winter": ["#4F6688", "#62789A", "#3D5170"],
+        "spring": ["#9A4F6E", "#AD6683", "#7F3D59"],
+        "summer": ["#4C6B36", "#5F7F47", "#3B552A"],
+        "autumn": ["#9A5324", "#AD6A33", "#7E401A"],
+    },
+}
+
+MOONS = (
+    (204.8, 176.1, "M204.8 172.1a4 4 0 0 1 0 8a2 4 0 0 0 0-8"),
+    (262.9, 130.6, "M262.9 126.6a4 4 0 0 1 0 8a2 4 0 0 1 0-8"),
+    (450.0, 77.0, "M450 73a4 4 0 0 1 0 8a4 4 0 0 1 0-8"),
+    (637.1, 130.6, "M637.1 126.6a4 4 0 0 0 0 8a2 4 0 0 1 0-8"),
+    (695.2, 176.1, "M695.2 172.1a4 4 0 0 0 0 8a2 4 0 0 0 0-8"),
+)
+
+BG_STARS = (
+    (668, 62, 3.5),
+    (742, 128, 5.0),
+    (812, 74, 3.0),
+    (790, 250, 3.5),
+    (846, 188, 2.5),
+    (706, 330, 3.0),
+    (150, 130, 3.0),
+    (208, 92, 2.5),
+)
+
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _text(
+    x: float, y: float, content: str, fill: str, size: int = 12,
+    anchor: str = "start", weight: str = "normal",
+) -> str:
+    attrs = [
+        f'x="{x:.1f}"',
+        f'y="{y:.1f}"',
+        f'fill="{fill}"',
+        f'font-family="{SERIF}"',
+        f'font-size="{size}"',
+    ]
+    if anchor != "start":
+        attrs.append(f'text-anchor="{anchor}"')
+    if weight != "normal":
+        attrs.append(f'font-weight="{weight}"')
+    return f'<text {" ".join(attrs)}>{esc(content)}</text>'
+
+
+def _star_d(x: float, y: float, s: float) -> str:
+    return (
+        f"M{x:.1f} {y - s:.1f}"
+        f"q0 {s:.1f} {s:.1f} {s:.1f}"
+        f"q-{s:.1f} 0 -{s:.1f} {s:.1f}"
+        f"q0 -{s:.1f} -{s:.1f} -{s:.1f}"
+        f"q{s:.1f} 0 {s:.1f} -{s:.1f}z"
+    )
+
+
+def _degree_ticks() -> str:
+    cmds = []
+    for deg in range(-75, 76, 3):
+        rad = math.radians(deg)
+        r_in = 332 if deg % 15 == 0 else 336
+        x1, y1 = 450 + 340 * math.sin(rad), 430 - 340 * math.cos(rad)
+        x2, y2 = 450 + r_in * math.sin(rad), 430 - r_in * math.cos(rad)
+        cmds.append(f"M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}")
+    return "".join(cmds)
 
 
 def _ratio(value: float, maximum: float) -> float:
@@ -43,15 +143,16 @@ def _ratio(value: float, maximum: float) -> float:
 
 def _fireflies(points: list[Point], count: int, theme: Theme, rng: random.Random,
                bounds: tuple[float, float, float, float]) -> str:
-    """Glowing dots scattered around a season's twig tips; the twinkle is CSS (reduced-motion aware)."""
+    """Twinkling mint stars scattered around a season's twig tips (reduced-motion aware)."""
     left, top, right, bottom = bounds
     cx = sum(x for x, _ in points) / len(points)
     cy = sum(y for _, y in points) / len(points)
     spread = math.sqrt(sum((x - cx) ** 2 + (y - cy) ** 2 for x, y in points) / len(points))
     radius = min(44, 12 + .6 * spread)
-    dots = []
+    mint = TOKENS[theme.name]["mint"]
+    stars = []
     for _ in range(count):
-        for _attempt in range(8):       # re-roll instead of clamping, which would pile dots on an edge
+        for _attempt in range(8):       # re-roll instead of clamping, which would pile stars on an edge
             angle, dist = rng.uniform(0, math.tau), radius * math.sqrt(rng.random())
             x, y = cx + math.cos(angle) * dist, cy + math.sin(angle) * dist - 4
             if left <= x <= right and top <= y <= bottom:
@@ -59,13 +160,14 @@ def _fireflies(points: list[Point], count: int, theme: Theme, rng: random.Random
         else:
             continue
         size = rng.uniform(1.3, 2.3)
-        dots.append(
-            f'<g class="ff" style="animation-delay:-{rng.uniform(0, 4):.1f}s;'
-            f'animation-duration:{rng.uniform(2.6, 4.6):.1f}s">'
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size * 2.6:.1f}" fill="{theme.firefly}" opacity=".22"/>'
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size:.1f}" fill="{theme.firefly}"/></g>'
+        delay = rng.uniform(0, 4)
+        duration = rng.uniform(2.6, 4.6)
+        rx, ry, rs = round(x, 1), round(y, 1), round(1.7 * size + 0.6, 1)
+        stars.append(
+            f'<path class="ff" style="animation-delay:-{delay:.1f}s;'
+            f'animation-duration:{duration:.1f}s" d="{_star_d(rx, ry, rs)}"/>'
         )
-    return '<g class="private">' + "".join(dots) + "</g>"
+    return f'<g class="private" fill="{mint}">' + "".join(stars) + "</g>"
 
 
 def _bezier(p0: Point, p1: Point, p2: Point, p3: Point, t: float) -> Point:
@@ -189,14 +291,14 @@ def _season_growth(
     return "".join(parts)
 
 
-def _legend(seasons: tuple[str, ...], palettes: dict[str, Palette], theme: Theme, y: float,
+def _legend(seasons: tuple[str, ...], palettes: dict[str, Palette], tok: dict[str, str], y: float,
             show_private: bool = False) -> str:
     parts = []
     for index, season in enumerate(seasons):
-        x = 28 + index * 110
+        x = 34 + index * 110
         parts.append(f'<g class="legend-marker" data-legend-season="{season}">')
         for marker, colour in enumerate(palettes[season][1]):
-            cx = x + (marker - 1) * 5
+            cx = x + 6 + 6 * (marker - 1)
             if season == "winter":
                 parts.append(
                     f'<path d="M{cx - 2} {y}h4M{cx} {y - 2}v4" fill="none" '
@@ -214,14 +316,10 @@ def _legend(seasons: tuple[str, ...], palettes: dict[str, Palette], theme: Theme
             else:
                 parts.append(f'<circle cx="{cx}" cy="{y}" r="2.7" fill="{colour}"/>')
         parts.append("</g>")
-        parts.append(text(x + 12, y + 4, season, theme.text, 11, weight="bold"))
+        parts.append(_text(x + 20, y + 4, season, tok["sub"], 12))
     if show_private:
-        x = 28 + len(seasons) * 110
-        parts.append(
-            f'<circle cx="{x}" cy="{y}" r="7" fill="{theme.firefly}" opacity=".22"/>'
-            f'<circle cx="{x}" cy="{y}" r="2.6" fill="{theme.firefly}"/>'
-        )
-        parts.append(text(x + 14, y + 4, "private (count only)", theme.text, 11, weight="bold"))
+        parts.append(f'<path d="{_star_d(480, y, 6)}" fill="{tok["mint"]}"/>')
+        parts.append(_text(494, y + 4, "private (count only)", tok["sub"], 12))
     return "".join(parts)
 
 
@@ -263,32 +361,42 @@ def _render(history: dict, theme: Theme, seasons: tuple[str, ...], summary: str,
     maximum_season = max(year["seasons"][season]["public"] for year in years for season in seasons)
     maximum_private = max(year["seasons"][season]["private"] for year in years for season in seasons)
     has_private = maximum_private > 0
-    palettes = lsystem.LIGHT_SEASON_PALETTES if theme.name == "light" else lsystem.SEASON_PALETTES
-    bark_dark, bark_light, limb_colour = BARK[theme.name]
+
+    tok = TOKENS[theme.name]
+    palettes: dict[str, Palette] = {
+        season: (colours, colours) for season, colours in LEAVES[theme.name].items()
+    }
+    bark_dark, bark_light, limb_colour = tok["bark0"], tok["bark1"], tok["wood"]
 
     width = 900
     height = 588 + max(0, 18 * (len(years) - 1) - 196)
+    canvas_h = height + 18
     centre, base, top = width / 2, height - 116, 214
     rng = random.Random(years[0]["year"])
+
+    through = date.fromisoformat(history["through"])
+    through_text = f"{through.day} {MONTHS[through.month - 1]} {through.year}"
     title = f"Commit tree for {history['login']}: {summary}"
     description = (
         "Each active season-year is a limb with seasonal foliage. "
         "The oldest year is at the roots, the newest at the crown, and empty years are knots. "
-        "Winter starts in the previous December."
+        "Winter starts in the previous December. "
+        f"Sizes use a logarithmic scale; private work counts for a quarter. Counts through {through_text} UTC."
     )
-    parts = [svg_open(width, height, theme, title), f"<desc>{esc(description)}</desc>"]
-    parts.append(
+
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{canvas_h}" '
+        f'viewBox="0 0 {width} {canvas_h}" role="img" aria-label="{esc(title)}">',
+        f"<title>{esc(title)}</title>",
+        f"<desc>{esc(description)}</desc>",
         "<defs>"
+        f'<linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="{tok["plate_a"]}"/>'
+        f'<stop offset="1" stop-color="{tok["plate_b"]}"/></linearGradient>'
         f'<linearGradient id="bark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{bark_dark}"/>'
         f'<stop offset=".55" stop-color="{bark_light}"/><stop offset="1" stop-color="{bark_dark}"/></linearGradient>'
         f'<linearGradient id="limb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{bark_light}"/>'
         f'<stop offset="1" stop-color="{limb_colour}"/></linearGradient>'
-        '<linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">'
-        + "".join(
-            f'<stop offset="{index / (len(AURORA) - 1):.2f}" stop-color="{colour}"/>'
-            for index, colour in enumerate(AURORA)
-        )
-        + "</linearGradient>"
         '<filter id="glow"><feGaussianBlur stdDeviation=".9" result="b"/>'
         '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
         "</defs>"
@@ -298,19 +406,39 @@ def _render(history: dict, theme: Theme, seasons: tuple[str, ...], summary: str,
         ".limb{animation:sway 9s ease-in-out infinite}"
         ".ff{animation:twinkle 3.6s ease-in-out infinite}"
         "@media(prefers-reduced-motion:reduce){.limb,.ff{animation:none}}"
-        "</style>"
-    )
-    parts.append(text(28, 33, "COMMIT GARDEN", theme.text, 20, weight="bold"))
-    parts.append(text(28, 58, "Every active season-year grows a limb"
-                      + ("; cyan fireflies are private work." if has_private else ", with foliage for its seasons."),
-                      theme.muted, 12))
-    parts.append(
-        f'<path d="M0 {base + 6}Q{width * .175:.1f} {base - 20} {width * .35:.1f} {base - 6}'
-        f'T{width * .7:.1f} {base - 2}T{width} {base + 2}V{height}H0Z" '
-        f'fill="{theme.panel}" opacity=".55"/>'
-        f'<rect x="0" y="{base + 14}" width="{width}" height="2" fill="url(#aurora)" opacity=".7"/>'
-    )
+        "</style>",
+    ]
 
+    # Canvas-space plate and Meridian Astrolabe chrome
+    line_col = tok["line"]
+    parts.append(
+        f'<rect x="10.5" y="0.5" width="879" height="{canvas_h - 1}" rx="14" '
+        f'fill="url(#plate)" stroke="{tok["border"]}"/>'
+        f'<path d="M24 34V15h19 M857 15h19v19 M24 {canvas_h - 26}v19h19 M857 {canvas_h - 7}h19v-19" '
+        f'fill="none" stroke="{line_col}" stroke-width=".8"/>'
+        f'<path d="M117.4 359.3A340 340 0 0 1 782.6 359.3" fill="none" stroke="{line_col}" stroke-width=".8" opacity=".5"/>'
+        f'<path d="M135 363.1A322 322 0 0 1 765 363.1" fill="none" stroke="{line_col}" stroke-width=".8" stroke-dasharray="1 3" opacity=".7"/>'
+        f'<path d="M215.1 344.5A250 250 0 0 1 684.9 344.5" fill="none" stroke="{line_col}" stroke-width=".8" opacity=".18"/>'
+        f'<path d="{_degree_ticks()}" fill="none" stroke="{line_col}" stroke-width=".8" opacity=".5"/>'
+    )
+    for mx, my, lit in MOONS:
+        parts.append(
+            f'<circle cx="{mx:g}" cy="{my:g}" r="4" fill="none" stroke="{line_col}" stroke-width=".8"/>'
+            f'<path d="{lit}" fill="{line_col}"/>'
+        )
+    bg_star_d = "".join(_star_d(sx, sy, ss) for sx, sy, ss in BG_STARS)
+    parts.append(f'<path d="{bg_star_d}" fill="{line_col}" opacity=".7"/>')
+
+    subtitle = (
+        "Each active season-year grows a limb; mint stars are private work."
+        if has_private
+        else "Each active season-year grows a limb, with foliage for its seasons."
+    )
+    parts.append(_text(34, 42, "Commit Garden", tok["title"], 26))
+    parts.append(f'<path d="M35 51h56" fill="none" stroke="{tok["mint"]}" stroke-width="2"/>')
+    parts.append(_text(34, 70, subtitle, tok["sub"], 12))
+
+    # Tree-space geometry (unchanged coordinates, translated down by DY)
     spacing = (base - 62 - top) / max(len(years) - 1, 1)
     anchors = [top if len(years) == 1 else base - 62 - index * spacing for index in range(len(years))]
 
@@ -427,6 +555,8 @@ def _render(history: dict, theme: Theme, seasons: tuple[str, ...], summary: str,
         + 22 * math.exp(-(base - y) / 16)
         for _, y in trunk
     ]
+
+    parts.append(f'<g transform="translate(0 {DY})">')
     for angle, length, root_width in ((188, 46, 9), (168, 30, 6), (-8, 50, 10), (12, 28, 6), (178, 20, 5), (2, 18, 5)):
         end = (centre + math.cos(math.radians(angle)) * length, base + 5 + abs(math.sin(math.radians(angle))) * 4)
         start = (centre + math.cos(math.radians(angle)) * 6, base - 10)
@@ -440,7 +570,12 @@ def _render(history: dict, theme: Theme, seasons: tuple[str, ...], summary: str,
         f'<circle cx="{tip_x:.1f}" cy="{tip_y:.1f}" r="{widths[-1] / 2:.1f}" fill="{bark_light}"/></g>'
     )
 
-    for offset, colour, opacity in ((-.30, bark_dark, .55), (-.05, bark_dark, .35), (.18, bark_dark, .45), (-.38, NORD8, .18)):
+    for offset, colour, opacity in (
+        (-.30, bark_dark, .55),
+        (-.05, bark_dark, .35),
+        (.18, bark_dark, .45),
+        (-.38, tok["mint"], .18),
+    ):
         fibre_rng = random.Random(int(offset * 100))
         line = []
         for index in range(0, len(trunk) - 30, 3):
@@ -464,24 +599,19 @@ def _render(history: dict, theme: Theme, seasons: tuple[str, ...], summary: str,
                 f'fill="{bark_dark}" stroke="{bark_light}" stroke-width=".6" opacity=".9"/></g>'
             )
     if not maximum_year:
-        parts.append(text(width / 2, 130, "No contributions recorded yet.", theme.muted, 13, anchor="middle"))
+        parts.append(_text(width / 2, 130, "No contributions recorded yet.", tok["sub"], 13, anchor="middle"))
 
-    parts.append(_legend(seasons, palettes, theme, base + 34, has_private))
-    parts.append(text(28, base + 66, summary, theme.text, 12))
-    parts.append(text(
-        28, base + 86,
-        "Oldest at the roots, newest in the crown. Sizes use a logarithmic scale"
-        + ("; private work counts for a quarter." if has_private else "."),
-        theme.muted, 10,
-    ))
-    through = date.fromisoformat(history["through"])
-    through_text = f"{through.day} {MONTHS[through.month - 1]} {through.year}"
-    parts.append(text(
-        28, base + 102,
-        f"Counts through {through_text} UTC. Winter begins in the previous December; empty years are knots.",
-        theme.muted, 10,
-    ))
-    parts.append("</svg>")
+    hy = base + 11
+    parts.append(
+        f'<path d="M34 {hy}L120 {hy - 3}H372L382 {hy}L372 {hy + 3}H120Z'
+        f'M866 {hy}L780 {hy - 3}H528L518 {hy}L528 {hy + 3}H780Z" '
+        f'fill="none" stroke="{tok["metal"]}" stroke-width="1"/>'
+        f'<path d="M394 {hy - 5}l5 5l-5 5l-5-5zM506 {hy - 5}l5 5l-5 5l-5-5z" '
+        f'fill="{tok["mint"]}" stroke="{tok["metal"]}" stroke-width="1"/>'
+    )
+    parts.append(_legend(seasons, palettes, tok, base + 36, has_private))
+    parts.append(_text(34, base + 66, summary, tok["title"], 13, weight="bold"))
+    parts.append("</g></svg>")
     return "".join(parts)
 
 

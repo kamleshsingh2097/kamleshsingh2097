@@ -2,13 +2,12 @@
 
 import copy
 import json
+import re
 import unittest
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timezone
 
 from generators.garden import history as hist
-import re
-
 from generators.garden import lsystem, tree
 from generators.theme import DARK, LIGHT
 
@@ -168,13 +167,15 @@ class RenderTests(unittest.TestCase):
     def test_output_is_deterministic(self):
         self.assertEqual(tree.render(self.history, DARK), tree.render(self.history, DARK))
 
-    def test_private_fireflies_use_theme_colour_and_are_separate(self):
-        svg = tree.render(self.history, DARK)
-        self.assertIn('class="private"', svg)
-        self.assertIn(DARK.firefly, svg)
-        self.assertIn("private (count only)", svg)
+    def test_private_stars_use_mint_token_and_are_separate(self):
+        for theme in (DARK, LIGHT):
+            svg = tree.render(self.history, theme)
+            mint = tree.TOKENS[theme.name]["mint"]
+            self.assertIn(f'<g class="private" fill="{mint}">', svg)
+            self.assertIn('<path class="ff"', svg)
+            self.assertIn("private (count only)", svg)
 
-    def test_private_only_season_gets_fireflies_but_no_leaves(self):
+    def test_private_only_season_gets_stars_but_no_leaves(self):
         history = {"login": "x", "through": "2026-12-18", "source": "t", "years": [
             {"year": 2026, "seasons": {
                 "winter": {"public": 0, "private": 0, "repos": 0},
@@ -235,6 +236,32 @@ class RenderTests(unittest.TestCase):
         svg = tree.render(self.history, DARK)
         self.assertNotIn("nameWithOwner", svg)
         self.assertNotRegex(svg, r"[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\.git")
+
+    def test_meridian_astrolabe_chrome_and_typography(self):
+        for theme in (DARK, LIGHT):
+            svg = tree.render(self.history, theme)
+            root = ET.fromstring(svg)
+            texts = [el for el in root.iter() if el.tag.endswith("text")]
+            self.assertTrue(texts)
+            for el in texts:
+                self.assertTrue(el.get("fill"))
+                self.assertEqual(el.get("font-family"), tree.SERIF)
+            self.assertIn(">Commit Garden<", svg)
+            self.assertNotIn("COMMIT GARDEN", svg)
+            self.assertNotIn("fireflies", svg)
+            self.assertNotIn("#2E3440", svg)
+            self.assertNotIn("#4DF3FF", svg)
+            desc = next(el.text for el in root.iter() if el.tag.endswith("desc"))
+            self.assertIn("Counts through", desc)
+            self.assertIn("logarithmic scale", desc)
+
+    def test_real_history_renders_at_full_detail(self):
+        real = hist.load_history()
+        summary = hist.summary(real)
+        for theme in (DARK, LIGHT):
+            full = tree._render(real, theme, hist.SEASONS, summary, 1.0)
+            self.assertLess(len(full.encode("utf-8")), lsystem.MAX_BYTES)
+            self.assertEqual(tree.render(real, theme), full)
 
     def test_stays_under_size_limit_even_for_huge_history(self):
         years = [{"year": y, "seasons": {s: {"public": 900, "private": 900, "repos": 5}
