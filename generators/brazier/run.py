@@ -23,7 +23,7 @@ from ..divider.build import build as build_divider
 from ..header.build import build as build_header
 from .ingredients import INGREDIENTS
 from .offer import DAILY_LIMIT, add_offering
-from .rules import LIFETIME, VERSION, Fire, Offering, fire_from, parse_state
+from .rules import LIFETIME, VERSION, Fire, Offering, fire_from, fuel_of, parse_state
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]                  # the profile repository
@@ -111,15 +111,19 @@ def link_image(readme: Path, name: str) -> bool:
 
 def status_line(offerings: list[Offering], now: datetime) -> str:
     """One line on the fire at `now`. Names no visitor."""
-    live = [o for o in offerings if timedelta(0) <= now - o.at < LIFETIME]
+    live = sorted((o for o in offerings if timedelta(0) <= now - o.at < LIFETIME),
+                  key=lambda o: (o.at, o.issue))
     if not live:
         return "<sub>🌑 Cold &nbsp;·&nbsp; Waiting for an offering</sub>"
     fire = fire_from(live, now)
     state = (f"🔥 Burning {INGREDIENTS[fire.flames[0]].word}" if fire.status == "burning"
              else "♨️ Doused")
-    latest = INGREDIENTS[max(live, key=lambda o: (o.at, o.issue)).ingredient].label.title()
-    count = f"{len(live)} offering{'' if len(live) == 1 else 's'} in the hearth"
-    return f"<sub>{state} &nbsp;·&nbsp; Latest: {latest} &nbsp;·&nbsp; {count}</sub>"
+    latest = INGREDIENTS[live[-1].ingredient].label.title()
+    parts = [state, f"Latest: {latest}"]
+    fuel = len(fuel_of(live))           # doused offerings are not counted
+    if fuel:
+        parts.append(f"{fuel} offering{'' if fuel == 1 else 's'} in the hearth")
+    return f"<sub>{' &nbsp;·&nbsp; '.join(parts)}</sub>"
 
 
 def link_status(readme: Path, line: str) -> bool:

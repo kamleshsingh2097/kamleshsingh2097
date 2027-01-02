@@ -140,6 +140,20 @@ class StatusLineTests(unittest.TestCase):
         self.assertIn("Latest: Spring Water", line)
         self.assertNotIn("Burning", line)
 
+    def test_doused_line_has_no_count(self):
+        line = self.line(("pinecone", "2026-12-30T10:00:00Z"),
+                         ("spring-water", "2026-12-30T11:00:00Z"))
+        self.assertEqual(line, "<sub>♨️ Doused &nbsp;·&nbsp; Latest: Spring Water</sub>")
+
+    def test_relit_line_counts_only_new_fuel(self):
+        doused = (("pinecone", "2026-12-30T08:00:00Z"),
+                  ("spring-water", "2026-12-30T09:00:00Z"))
+        one = self.line(*doused, ("copper-dust", "2026-12-30T10:00:00Z"))
+        self.assertIn("1 offering in the hearth", one)
+        two = self.line(*doused, ("copper-dust", "2026-12-30T10:00:00Z"),
+                        ("moonpetal", "2026-12-30T11:00:00Z"))
+        self.assertIn("2 offerings in the hearth", two)
+
     def test_expired_offerings_leave_a_cold_line(self):
         cold = "<sub>🌑 Cold &nbsp;·&nbsp; Waiting for an offering</sub>"
         self.assertEqual(self.line(), cold)

@@ -70,6 +70,17 @@ def parse_state(data: dict) -> list[Offering]:
     return offerings
 
 
+def fuel_of(live: list[Offering]) -> list[Offering]:
+    """The offerings after the latest spring water. `live` is oldest first."""
+    fuel: list[Offering] = []
+    for offering in live:
+        if offering.ingredient == DOUSER:
+            fuel.clear()
+        else:
+            fuel.append(offering)
+    return fuel
+
+
 def fire_from(offerings: list[Offering], now: datetime) -> Fire:
     """Work out the fire at `now` (timezone-aware). Pure: reads no clock or file."""
     live = sorted((o for o in offerings if timedelta(0) <= now - o.at < LIFETIME),
@@ -79,12 +90,7 @@ def fire_from(offerings: list[Offering], now: datetime) -> Fire:
     runes = tuple(shown + [None] * (RUNES - len(shown)))
 
     # Spring water douses everything before it: only later offerings are fuel.
-    fuel: list[Offering] = []
-    for offering in live:
-        if offering.ingredient == DOUSER:
-            fuel.clear()
-        else:
-            fuel.append(offering)
+    fuel = fuel_of(live)
 
     if not fuel:
         return Fire("doused" if live else "cold", 0.0, (), runes)
