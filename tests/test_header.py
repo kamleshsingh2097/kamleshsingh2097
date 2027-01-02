@@ -189,7 +189,7 @@ class CommittedTests(unittest.TestCase):
                           f'srcset="assets/header/header-{theme}.svg">', heading[1])
         self.assertIn(f'<img alt="{SUMMARY}" src="assets/header/header-light.svg" width="100%">',
                       heading[1])
-        self.assertIn("This dial burns the same flame as the hearth below", readme)
+        self.assertIn("The flame above remembers who fed it last.", readme)
         self.assertNotIn("Software Engineering Intern &nbsp;", readme)    # the old role line
 
 

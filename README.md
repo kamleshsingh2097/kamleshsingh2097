@@ -7,10 +7,10 @@
 </h1>
 
 <p align="center">
-  <sub><i>↑ This dial burns the same flame as the hearth below — add an ingredient to shift its color.</i></sub>
+  <sub><i>The flame above remembers who fed it last.</i></sub>
 </p>
 
-## About me
+## The Keeper
 
 I build backend services in Python and FastAPI, retrieval-augmented (RAG) assistants, and the Docker, Jenkins, Kubernetes and AWS setup that ships them.
 
@@ -26,10 +26,14 @@ I like work where I can measure the result: a cost I cut, a request that no long
   </picture>
 </p>
 
-## The Hearth
+## The Night Watch
 
 <p align="center">
   <!-- hearth-image:start --><img src="assets/hearth-91a92c21c4.webp" width="100%" alt="The hearth: a painted clearing whose fire visitors feed"><!-- hearth-image:end -->
+</p>
+
+<p align="center">
+  <sub><i>The fire forgets after three days. Feed it before it does.</i></sub>
 </p>
 
 This fire is tended by visitors. Pick an ingredient, submit the issue that opens, and the hearth redraws itself in a few minutes.
@@ -60,7 +64,7 @@ The two most-added ingredients set the main flame colours and a third adds flick
 
 </details>
 
-## Commit Garden
+## The Tree of Seasons
 
 <p align="center">
   <picture>
@@ -71,7 +75,7 @@ The two most-added ingredients set the main flame colours and a third adds flick
 </p>
 
 <p align="center">
-  <sub><i>Each active season-year grows a limb; mint stars count the private work.</i></sub>
+  <sub><i>One limb for each season I kept working. The mint stars are work you can't see.</i></sub>
 </p>
 
 <details>
@@ -85,7 +89,7 @@ The tree is built on top of [Marie-Lynne Block's open commit-tree generator](htt
 
 </details>
 
-## Instruments · Toolbox
+## Instruments
 
 <p align="center">
   <picture>
@@ -103,12 +107,12 @@ The tree is built on top of [Marie-Lynne Block's open commit-tree generator](htt
   </picture>
 </p>
 
-## Relics · Projects
+## Relics · projects
 
 <p align="center"><a href="https://github.com/kamleshsingh2097/rag-vector-search"><img src="assets/relics/rag.webp" width="20%" alt="Agentic RAG: FastAPI, FAISS, Ripgrep"></a><a href="https://github.com/milles1234/RustDetector"><img src="assets/relics/rust.webp" width="20%" alt="RustDetector: YOLO, ONNX, FastAPI"></a><a href="https://github.com/kamleshsingh2097/The-Exceptions2"><img src="assets/relics/tickets.webp" width="20%" alt="Event Ticketing: FastAPI, PostgreSQL"></a><a href="https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/01-jenkins-ecr-alb-aws.md"><img src="assets/relics/cicd.webp" width="20%" alt="AWS CI/CD: Jenkins, Docker, ECR"></a><a href="https://github.com/kamleshsingh2097/devops-showcase/blob/main/guides/02-kubeadm-cluster-liferay-postgres-nginx.md"><img src="assets/relics/k8s.webp" width="20%" alt="K8s and Grafana: kubeadm, EKS, Loki"></a></p>
 
 <p align="center">
-  <sub><i>Five tiles, six builds — each relic opens the repository or field guide behind it.</i></sub>
+  <sub><i>Five things I built and kept.</i></sub>
 </p>
 
 ### AI and backend
@@ -183,7 +187,7 @@ I built the network by hand (VPC, public and private subnets, internet gateway a
 
 </details>
 
-## Experience
+## The Road So Far
 
 **Trainee**, GRAStech &nbsp;·&nbsp; June 2025 to July 2025, Noida, Uttar Pradesh  
 I built web interfaces with HTML, CSS and JavaScript frameworks, optimised existing code and integrated third-party APIs.
@@ -245,5 +249,5 @@ I built web interfaces with HTML, CSS and JavaScript frameworks, optimised exist
 </p>
 
 <p align="center">
-  <sub><a href="#the-hearth">Tend the fire before you go ↑</a></sub>
+  <sub>The night is long. <a href="#the-night-watch">Tend the fire before you go ↑</a></sub>
 </p>
