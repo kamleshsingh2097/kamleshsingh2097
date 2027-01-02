@@ -96,10 +96,11 @@ class UpdateTests(unittest.TestCase):
 
     def test_update_draws_the_dividers_under_the_given_root(self):
         self.update(issue(1))
-        for palette in divider.PALETTES:
-            path = self.assets / "divider" / f"divider-{palette.name}.svg"
-            self.assertEqual(path.read_text(encoding="utf-8"),
-                             divider.render(palette, self.render.fires[-1]))
+        for phase in divider.PHASES:
+            for palette in divider.PALETTES:
+                path = self.assets / "divider" / f"divider-{phase}-{palette.name}.svg"
+                self.assertEqual(path.read_text(encoding="utf-8"),
+                                 divider.render(palette, self.render.fires[-1], phase=phase))
 
     def test_update_writes_the_status_line(self):
         readme = self.root / "README.md"

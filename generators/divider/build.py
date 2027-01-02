@@ -1,4 +1,4 @@
-"""Draw the clockwork section divider (dark + light SVG) in the colour of the hearth's main flame.
+"""Draw the clockwork section dividers (dark + light SVG, 3 moon phases) in the hearth's flame colour.
 
     python -m generators.divider.build
 
@@ -20,6 +20,7 @@ from ..header.build import PALETTES, Palette, _mix, accent
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 W, H = 900, 84
+PHASES = (1, 2, 3)
 # the metal of each theme, which the fire does not change: (bright, dim)
 METALS = {"dark": ("#A9B0C2", "#66718C"), "light": ("#3B3644", "#857A69")}
 # the reference design's own violet highlights; other accents are lightened to match
@@ -29,6 +30,14 @@ RAIL = "M78-7H104L114-3H330L338 0L330 3H114L104 7H78Z"
 DIAMOND = "M130-7L137 0L130 7L123 0Z"       # one on each side of the gears
 FLAME_RIGHT = "M0-11L7 7H0Z"
 FLAME_LEFT = "M0-11L-7 7H0Z"
+
+# Moon-phase lit paths centred at (0, 0), radius 5.5
+MOON_PATHS = {
+    1: "M0-5.5A5.5 5.5 0 0 1 0 5.5A2.8 5.5 0 0 0 0-5.5Z",   # waxing crescent
+    2: "M0-4.2A4.2 4.2 0 1 1 0 4.2A4.2 4.2 0 1 1 0-4.2Z",   # full moon
+    3: "M0-5.5A5.5 5.5 0 0 0 0 5.5A2.8 5.5 0 0 1 0-5.5Z",   # waning crescent
+}
+NEEDLE_BEGIN = {1: "0s", 2: "-6.7s", 3: "-13.3s"}
 
 
 def _gear_outline(teeth: int, root: float, tip: float, first: float) -> str:
@@ -95,20 +104,34 @@ def _side(mirror: int, colour: str, highlight: str, metal: str, dim: str, burnin
     return f'<g transform="scale({mirror} 1)">{"".join(parts)}</g>'
 
 
-def render(palette: Palette, fire: Fire) -> str:
+def _moons(phase: int, colour: str, metal: str) -> str:
+    """A pair of moon-phase medallions at x = ±190, oriented identically."""
+    lit = MOON_PATHS[phase]
+    medallion = _circle(5.5, stroke=metal, extra=' stroke-width="1"') + _path(lit, colour)
+    return (
+        f'<g transform="translate(-190 0)">{medallion}</g>'
+        f'<g transform="translate(190 0)">{medallion}</g>'
+    )
+
+
+def render(palette: Palette, fire: Fire, phase: int = 1) -> str:
+    if phase not in MOON_PATHS:
+        raise ValueError(f"Unknown divider phase: {phase!r}")
     colour = accent(palette, fire)
     highlight = HIGHLIGHTS.get(colour) or _mix(colour, 0.4)
     metal, dim = METALS[palette.name]
     burning = fire.status == "burning"
     needle = ('<g>' + _path("M-2.5 6L0-14L2.5 6Z", dim, extra=' opacity="0.6"')
               + '<animateTransform attributeName="transform" type="rotate" '
-              'values="-70 0 6;70 0 6;-70 0 6" dur="20s" repeatCount="indefinite"/></g>')
+              f'values="-70 0 6;70 0 6;-70 0 6" dur="20s" begin="{NEEDLE_BEGIN[phase]}" '
+              'repeatCount="indefinite"/></g>')
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-        'role="img" aria-label="Clockwork divider">'
+        f'role="img" aria-label="Clockwork divider (phase {phase})">'
         f'<g transform="translate({W // 2} {H // 2})" stroke-width="1.2" stroke-linejoin="round">'
         + _side(1, colour, highlight, metal, dim, burning)
         + _side(-1, colour, highlight, metal, dim, burning)
+        + _moons(phase, colour, metal)
         + _cog(-66, SMALL_GEAR, 5.5, 4, dim, dim, 360, 12)
         + _cog(66, SMALL_GEAR, 5.5, 4, dim, dim, 360, 12)
         + _cog(-42, MEDIUM_GEAR, 9.5, 6, metal, dim, -360, 16.8)
@@ -127,14 +150,15 @@ def render(palette: Palette, fire: Fire) -> str:
 
 
 def build(root: Path, fire: Fire) -> list[Path]:
-    """Write divider-dark.svg and divider-light.svg into root/assets/divider."""
+    """Write divider-{1,2,3}-{dark,light}.svg into root/assets/divider."""
     out = root / "assets" / "divider"
     out.mkdir(parents=True, exist_ok=True)
     paths = []
-    for palette in PALETTES:
-        path = out / f"divider-{palette.name}.svg"
-        path.write_text(render(palette, fire), encoding="utf-8", newline="\n")
-        paths.append(path)
+    for phase in PHASES:
+        for palette in PALETTES:
+            path = out / f"divider-{phase}-{palette.name}.svg"
+            path.write_text(render(palette, fire, phase=phase), encoding="utf-8", newline="\n")
+            paths.append(path)
     return paths
 
 

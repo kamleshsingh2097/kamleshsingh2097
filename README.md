@@ -20,9 +20,9 @@ I like work where I can measure the result: a cost I cut, a request that no long
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider/divider-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/divider/divider-light.svg">
-    <img alt="" src="assets/divider/divider-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider/divider-1-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/divider/divider-1-light.svg">
+    <img alt="" src="assets/divider/divider-1-light.svg" width="100%">
   </picture>
 </p>
 
@@ -97,9 +97,9 @@ The tree is built on top of [Marie-Lynne Block's open commit-tree generator](htt
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider/divider-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/divider/divider-light.svg">
-    <img alt="" src="assets/divider/divider-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider/divider-2-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/divider/divider-2-light.svg">
+    <img alt="" src="assets/divider/divider-2-light.svg" width="100%">
   </picture>
 </p>
 
@@ -234,9 +234,9 @@ I built web interfaces with HTML, CSS and JavaScript frameworks, optimised exist
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/divider/divider-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/divider/divider-light.svg">
-    <img alt="" src="assets/divider/divider-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/divider/divider-3-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/divider/divider-3-light.svg">
+    <img alt="" src="assets/divider/divider-3-light.svg" width="100%">
   </picture>
 </p>
 
